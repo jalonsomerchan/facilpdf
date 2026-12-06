@@ -1,5 +1,4 @@
 ---
-import MergePdfTool from '../../components/MergePdfTool.svelte';
 import ToolPageLayout from '../../layouts/ToolPageLayout.astro';
 import { isLang, useTranslations, type Lang } from '../../i18n/utils';
 import { locales } from '../../i18n/ui';
@@ -32,6 +31,7 @@ const infoBlocks = [
   description={t('tool.merge.seo.description')}
   path="unir-pdf"
   toolId="merge-pdf"
+  redirectToMultitool={true}
   badge={t('home.privacyBadge')}
   h1={t('tool.merge.h1')}
   lead={t('tool.merge.lead')}
@@ -39,5 +39,4 @@ const infoBlocks = [
   infoBlocks={infoBlocks}
   footer={t('footer.privacy')}
 >
-  <MergePdfTool client:load lang={currentLang} />
 </ToolPageLayout>

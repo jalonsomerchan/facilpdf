@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount, tick } from 'svelte';
+  import { Trash } from '@lucide/svelte';
   import { PDFDocument } from 'pdf-lib';
   import PdfDropzone from './PdfDropzone.svelte';
   import PdfResultModal from './PdfResultModal.svelte';
@@ -412,7 +413,7 @@
         <video bind:this={videoElement} playsinline muted aria-label={t.camera}></video>
         {#if !isCameraOpen}
           <div class="scan-tool__video-placeholder" aria-hidden="true">
-            <span>📷</span>
+            <span>IMG</span>
             <strong>{t.startCamera}</strong>
           </div>
         {/if}
@@ -478,7 +479,7 @@
               <button type="button" aria-label={t.moveDown} disabled={index === pages.length - 1} on:click={() => movePage(index, 1)}>↓</button>
               <button type="button" aria-label={t.rotateLeft} on:click={() => rotatePage(page.id, -90)}>↶</button>
               <button type="button" aria-label={t.rotateRight} on:click={() => rotatePage(page.id, 90)}>↷</button>
-              <button type="button" aria-label={t.remove} on:click={() => removePage(page.id)}>×</button>
+              <button type="button" aria-label={t.remove} title={t.remove} on:click={() => removePage(page.id)}><Trash size={16} strokeWidth={1.75} aria-hidden="true" /></button>
             </div>
           </article>
         {/each}

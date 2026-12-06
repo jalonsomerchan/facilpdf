@@ -161,7 +161,6 @@
       <h2 id="repair-title">{t.title}</h2>
       <p>{t.intro}</p>
     </div>
-    <strong aria-hidden="true">🩹</strong>
   </header>
 
   <p class="warning" role="note">{t.warning}</p>

@@ -427,7 +427,7 @@
       <span class="images-pdf-tool__eyebrow">{t.eyebrow}</span>
       <h2 id="images-pdf-title">{t.title}</h2>
       <p>{t.description}</p>
-      <p class="images-pdf-tool__privacy">🔒 {t.privacy}</p>
+      <p class="images-pdf-tool__privacy">{t.privacy}</p>
     </div>
 
     <button
@@ -441,7 +441,7 @@
       on:drop={handleDrop}
       aria-describedby="images-pdf-drop-help"
     >
-      <span class="images-pdf-tool__drop-icon" aria-hidden="true">🖼️</span>
+      <span class="images-pdf-tool__drop-icon" aria-hidden="true">IMG</span>
       <strong>{isDragging ? t.dropActive : t.dropTitle}</strong>
       <span id="images-pdf-drop-help">{t.dropText}</span>
       <em>{t.choose}</em>

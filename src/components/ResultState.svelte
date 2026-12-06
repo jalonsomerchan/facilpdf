@@ -42,7 +42,7 @@
     <p>{description}</p>
 
     <div class="result-state__file">
-      <span aria-hidden="true">📄</span>
+      <span class="result-state__file-mark" aria-hidden="true">PDF</span>
       <div>
         <strong>{fileName}</strong>
         {#if fileSize}

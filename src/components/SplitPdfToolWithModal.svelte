@@ -20,7 +20,7 @@
       intro: 'Selecciona páginas visualmente, genera una vista previa del PDF extraído y descárgalo cuando lo hayas revisado.',
       dropTitle: 'Arrastra tu PDF aquí', dropActive: 'Suelta el PDF para cargarlo', dropText: 'Suelta el archivo o pulsa para seleccionarlo', fileHelp: 'Un solo PDF · privado · sin subida',
       invalidFile: 'Selecciona un archivo PDF válido.', readError: 'No se pudo leer el PDF. Puede estar dañado, protegido o no ser compatible.', loaded: 'PDF cargado correctamente.', loading: 'Cargando PDF…', rendering: 'Generando miniaturas…',
-      selectedFile: 'Archivo seleccionado', pages: 'páginas', page: 'Página', selected: 'páginas seleccionadas', selectAll: 'Seleccionar todas', selectNone: 'Quitar selección', invert: 'Invertir selección', rotateLeft: 'Girar izquierda', rotateRight: 'Girar derecha',
+      selectedFile: 'Archivo seleccionado', pages: 'páginas', page: 'Página', selected: 'páginas seleccionadas', selectAll: 'Seleccionar todas', selectNone: 'Quitar selección', selectOne: 'Añadir a selección', invert: 'Invertir selección', rotateLeft: 'Girar izquierda', rotateRight: 'Girar derecha',
       rangeLabel: 'Atajo por rangos opcional', rangePlaceholder: 'Ejemplo: 1-3,5,8-10', rangeHelp: 'Puedes escribir rangos o seleccionar páginas con las miniaturas.',
       summaryTitle: 'Páginas que se exportarán', noSelection: 'Selecciona una o varias páginas para generar la vista previa.',
       generatePreview: 'Generar vista previa', generating: 'Generando PDF…', download: 'Descargar PDF', splitZip: 'Separar en PDFs individuales', generatingZip: 'Creando ZIP…', clear: 'Limpiar',
@@ -34,7 +34,7 @@
       intro: 'Select pages visually, generate a preview of the extracted PDF and download it after review.',
       dropTitle: 'Drag your PDF here', dropActive: 'Drop the PDF to load it', dropText: 'Drop the file or click to select it', fileHelp: 'Single PDF · private · no upload',
       invalidFile: 'Select a valid PDF file.', readError: 'The PDF could not be read. It may be damaged, protected or unsupported.', loaded: 'PDF loaded successfully.', loading: 'Loading PDF…', rendering: 'Generating thumbnails…',
-      selectedFile: 'Selected file', pages: 'pages', page: 'Page', selected: 'selected pages', selectAll: 'Select all', selectNone: 'Clear selection', invert: 'Invert selection', rotateLeft: 'Rotate left', rotateRight: 'Rotate right',
+      selectedFile: 'Selected file', pages: 'pages', page: 'Page', selected: 'selected pages', selectAll: 'Select all', selectNone: 'Clear selection', selectOne: 'Add to selection', invert: 'Invert selection', rotateLeft: 'Rotate left', rotateRight: 'Rotate right',
       rangeLabel: 'Optional range shortcut', rangePlaceholder: 'Example: 1-3,5,8-10', rangeHelp: 'You can type ranges or select pages with thumbnails.',
       summaryTitle: 'Pages to export', noSelection: 'Select one or more pages to generate the preview.',
       generatePreview: 'Generate preview', generating: 'Generating PDF…', download: 'Download PDF', splitZip: 'Split into separate PDFs', generatingZip: 'Creating ZIP…', clear: 'Clear',
@@ -316,8 +316,9 @@
               selectLabel={t.page}
               rotateLeftLabel={t.rotateLeft}
               rotateRightLabel={t.rotateRight}
-              removeLabel="×"
-              restoreLabel="+"
+              removeLabel={t.selectNone}
+              restoreLabel={t.selectOne}
+              removeAction="selection"
               onToggle={() => togglePage(page)}
               onRotateLeft={() => rotatePage(page, -90)}
               onRotateRight={() => rotatePage(page, 90)}

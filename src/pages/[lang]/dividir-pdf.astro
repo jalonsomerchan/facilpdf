@@ -1,5 +1,4 @@
 ---
-import SplitPdfTool from '../../components/SplitPdfToolWithPreviewClient.svelte';
 import ToolPageLayout from '../../layouts/ToolPageLayout.astro';
 import { getLocalizedPath, isLang, useTranslations, type Lang } from '../../i18n/utils';
 import { locales } from '../../i18n/ui';
@@ -32,6 +31,7 @@ const infoBlocks = [
   description={t('tool.split.seo.description')}
   path="dividir-pdf"
   toolId="split-pdf"
+  redirectToMultitool={true}
   badge={t('home.privacyBadge')}
   h1={t('tool.split.h1')}
   lead={t('tool.split.lead')}
@@ -39,5 +39,4 @@ const infoBlocks = [
   infoBlocks={infoBlocks}
   footer={t('footer.privacy')}
 >
-  <SplitPdfTool client:load lang={currentLang} />
 </ToolPageLayout>

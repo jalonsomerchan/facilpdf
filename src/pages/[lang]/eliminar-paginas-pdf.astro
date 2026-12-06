@@ -1,5 +1,4 @@
 ---
-import DeletePagesPdfTool from '../../components/DeletePagesPdfTool.svelte';
 import ToolPageLayout from '../../layouts/ToolPageLayout.astro';
 import { getLocalizedPath, isLang, type Lang } from '../../i18n/utils';
 import { locales } from '../../i18n/ui';
@@ -18,35 +17,35 @@ const currentLang = lang as Lang;
 const copy = {
   es: {
     title: 'Eliminar páginas PDF online gratis y privado',
-    description: 'Elimina páginas concretas de un PDF directamente en tu navegador. Gratis, privado y sin subir archivos a ningún servidor.',
+    description: 'Selecciona páginas sueltas o rangos para eliminar de un PDF y crea una copia nueva con el Editor PDF, sin subir el archivo.',
     badge: '100% privado · Sin subidas · En tu navegador',
     h1: 'Eliminar páginas de un PDF',
-    lead: 'Quita páginas sueltas o rangos completos de un PDF y descarga una copia limpia. El archivo original no se modifica.',
+    lead: 'Abre el Editor PDF para marcar páginas sueltas o rangos, eliminarlos del resultado y descargar una copia limpia sin modificar el original.',
     steps: [
-      { text: 'Selecciona un archivo PDF desde tu dispositivo.' },
-      { text: 'Introduce las páginas o rangos a eliminar, por ejemplo 2,4-6.' },
-      { text: 'Revisa qué páginas se conservarán y descarga una copia nueva.' },
+      { text: 'Pulsa «Ir a la herramienta» para abrir el Editor PDF.' },
+      { text: 'Carga el documento y marca las páginas que quieres quitar, también mediante rangos.' },
+      { text: 'Revisa las páginas restantes y genera una copia nueva del PDF.' },
     ],
     infoBlocks: [
-      { title: 'Eliminar páginas sin subir archivos', text: 'Todo el proceso ocurre en tu navegador con pdf-lib. FácilPDF no recibe ni almacena tus documentos.' },
-      { title: 'Copia segura', text: 'La herramienta genera un nuevo PDF sin tocar el archivo original, para que siempre conserves tu documento de partida.' },
+      { title: 'Eliminar páginas PDF online', text: 'El editor PDF procesa el documento en el navegador; FácilPDF no recibe el archivo.' },
+      { title: 'Quitar páginas concretas o rangos', text: 'Selecciona páginas individuales, usa rangos o revisa las miniaturas antes de crear una copia. El original permanece intacto.' },
     ],
     footer: 'Tus archivos se procesan localmente en tu navegador.',
   },
   en: {
     title: 'Delete PDF pages online for free and privately',
-    description: 'Delete specific pages from a PDF directly in your browser. Free, private and without uploading files to any server.',
+    description: 'Select individual pages or ranges to remove from a PDF and create a new copy with the PDF editor, without uploading the file.',
     badge: '100% private · No uploads · In your browser',
     h1: 'Delete pages from a PDF',
-    lead: 'Remove individual pages or full ranges from a PDF and download a clean copy. The original file is not modified.',
+    lead: 'Open the PDF editor to mark individual pages or ranges, remove them from the result and download a clean copy without changing the original.',
     steps: [
-      { text: 'Select a PDF file from your device.' },
-      { text: 'Enter the pages or ranges to delete, for example 2,4-6.' },
-      { text: 'Review which pages will be kept and download a new copy.' },
+      { text: 'Select “Go to tool” to open the PDF editor.' },
+      { text: 'Load the document and mark the pages to remove, including page ranges.' },
+      { text: 'Review the remaining pages and create a new PDF copy.' },
     ],
     infoBlocks: [
-      { title: 'Delete pages without uploads', text: 'Everything happens in your browser with pdf-lib. FácilPDF does not receive or store your documents.' },
-      { title: 'Safe copy', text: 'The tool generates a new PDF without touching the original file, so you always keep your source document.' },
+      { title: 'Delete PDF pages online', text: 'The PDF editor processes the document in your browser; FácilPDF does not receive the file.' },
+      { title: 'Remove specific pages or ranges', text: 'Select individual pages, use ranges or review thumbnails before creating a copy. The original remains intact.' },
     ],
     footer: 'Your files are processed locally in your browser.',
   },
@@ -61,6 +60,7 @@ const pageCopy = copy[currentLang];
   description={pageCopy.description}
   path="eliminar-paginas-pdf"
   toolId="delete-pages-pdf"
+  redirectToMultitool={true}
   badge={pageCopy.badge}
   h1={pageCopy.h1}
   lead={pageCopy.lead}
@@ -68,5 +68,4 @@ const pageCopy = copy[currentLang];
   infoBlocks={pageCopy.infoBlocks}
   footer={pageCopy.footer}
 >
-  <DeletePagesPdfTool client:load lang={currentLang} />
 </ToolPageLayout>

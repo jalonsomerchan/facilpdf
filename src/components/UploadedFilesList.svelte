@@ -59,7 +59,7 @@
     <ul class="uploaded-files__list" aria-label={title}>
       {#each files as file, index (file.id)}
         <li class={`uploaded-file uploaded-file--${file.status ?? 'ready'}`}>
-          <span class="uploaded-file__icon" aria-hidden="true">{file.type?.startsWith('image/') ? '🖼️' : '📄'}</span>
+          <span class="uploaded-file__icon" aria-hidden="true">{file.type?.startsWith('image/') ? 'IMG' : 'PDF'}</span>
 
           <div class="uploaded-file__main">
             <strong title={file.name}>{file.name}</strong>

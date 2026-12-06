@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { Check, Minus, Plus, RotateCcw, RotateCw, Trash } from '@lucide/svelte';
+
   export let pageNumber: number;
   export let title = `Página ${pageNumber}`;
   export let thumbnailUrl = '';
@@ -13,6 +15,7 @@
   export let restoreLabel = 'Restaurar';
   export let showRotate = true;
   export let showRemove = true;
+  export let removeAction: 'trash' | 'selection' | 'delete-selection' = 'trash';
   export let onToggle: () => void = () => {};
   export let onRotateLeft: () => void = () => {};
   export let onRotateRight: () => void = () => {};
@@ -52,12 +55,21 @@
   {#if showRotate || showRemove}
     <div class="pdf-page-card__actions">
       {#if showRotate}
-        <button type="button" on:click|stopPropagation={onRotateLeft} aria-label={`${rotateLeftLabel} ${pageNumber}`}>↶</button>
-        <button type="button" on:click|stopPropagation={onRotateRight} aria-label={`${rotateRightLabel} ${pageNumber}`}>↷</button>
+        <button type="button" on:click|stopPropagation={onRotateLeft} aria-label={`${rotateLeftLabel} ${pageNumber}`} title={rotateLeftLabel}><RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" /></button>
+        <button type="button" on:click|stopPropagation={onRotateRight} aria-label={`${rotateRightLabel} ${pageNumber}`} title={rotateRightLabel}><RotateCw size={16} strokeWidth={1.75} aria-hidden="true" /></button>
       {/if}
       {#if showRemove}
-        <button type="button" class="pdf-page-card__danger" on:click|stopPropagation={onRemove}>
-          {removed || !selected ? restoreLabel : removeLabel}
+        <button type="button" class="pdf-page-card__danger" on:click|stopPropagation={onRemove} aria-label={`${removed || !selected ? restoreLabel : removeLabel} ${pageNumber}`} title={removed || !selected ? restoreLabel : removeLabel}>
+          {#if removeAction === 'selection'}
+            {#if removed || !selected}<Plus size={16} strokeWidth={1.75} aria-hidden="true" />{:else}<Minus size={16} strokeWidth={1.75} aria-hidden="true" />{/if}
+          {:else if removeAction === 'delete-selection'}
+            {#if removed || !selected}<Trash size={16} strokeWidth={1.75} aria-hidden="true" />{:else}<Check size={16} strokeWidth={1.75} aria-hidden="true" />{/if}
+          {:else if removed || !selected}
+            <RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" />
+          {:else}
+            <Trash size={16} strokeWidth={1.75} aria-hidden="true" />
+          {/if}
+          <span>{removed || !selected ? restoreLabel : removeLabel}</span>
         </button>
       {/if}
     </div>
@@ -166,6 +178,10 @@
   }
 
   .pdf-page-card__actions .pdf-page-card__danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
     background: #fee2e2;
     color: #991b1b;
   }

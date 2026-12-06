@@ -50,9 +50,9 @@ const multitoolCopy =
   currentLang === 'es'
     ? {
         eyebrow: 'Herramienta principal',
-        title: 'Empieza con la multiherramienta PDF',
+        title: 'Empieza con el Editor PDF',
         text: 'Una sola pantalla para unir, reordenar, rotar, eliminar páginas, extraer una selección y añadir texto visible a tus PDFs.',
-        cta: 'Abrir multiherramienta',
+        cta: 'Abrir editor PDF',
         badge1: 'Unir PDF',
         badge2: 'Rotar y ordenar',
         badge3: 'Eliminar páginas',
@@ -60,9 +60,9 @@ const multitoolCopy =
       }
     : {
         eyebrow: 'Main tool',
-        title: 'Start with the PDF multitool',
+        title: 'Start with the PDF editor',
         text: 'One screen to merge, reorder, rotate, delete pages, extract a selection and add visible text to your PDFs.',
-        cta: 'Open multitool',
+        cta: 'Open PDF editor',
         badge1: 'Merge PDF',
         badge2: 'Rotate and reorder',
         badge3: 'Delete pages',
@@ -263,7 +263,7 @@ const homeStructuredData = [
   </section>
 
   <section class="home-seo-card" aria-labelledby="privacy-title">
-    <span class="home-seo-card__icon" aria-hidden="true">🔒</span>
+    <span class="home-seo-card__icon" aria-hidden="true"><ToolIcon name="protect-pdf" size="sm" /></span>
     <div>
       <h2 id="privacy-title">{t('home.seoTitle')}</h2>
       <p>{t('home.seoText')}</p>
@@ -301,8 +301,23 @@ const homeStructuredData = [
 
   <style>
     .home-hero--product {
-      padding-bottom: clamp(2rem, 4vw, 3rem);
+      width: min(100%, 76rem);
+      margin-inline: auto;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'eyebrow' 'title' 'lead' 'actions';
+      justify-items: start;
+      align-items: start;
+      row-gap: 1rem;
+      text-align: left;
+      padding-block: clamp(2rem, 4vw, 3rem) clamp(2rem, 4vw, 3rem);
     }
+    .home-hero--product .home-hero__eyebrow { grid-area: eyebrow; }
+    .home-hero--product h1 { grid-area: title; }
+    .home-hero--product .home-hero__lead { grid-area: lead; }
+    .home-hero--product .home-hero__actions { grid-area: actions; }
+    .home-hero--product .home-hero__actions { justify-content: flex-start; }
+    .home-hero--product h1 { max-width: 22ch; }
+    .home-hero--product .home-hero__lead { max-width: 58rem; }
     .home-hero__actions {
       display: flex;
       flex-wrap: wrap;
@@ -548,6 +563,7 @@ const homeStructuredData = [
       .featured-multitool__cta {
         width: 100%;
       }
+      .home-hero--product { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'eyebrow' 'title' 'lead' 'actions'; }
     }
   </style>
 

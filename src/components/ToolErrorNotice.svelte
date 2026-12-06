@@ -8,7 +8,6 @@
 </script>
 
 <section class={`tool-error tool-error--${variant}`} role={variant === 'error' ? 'alert' : 'status'} aria-live={variant === 'error' ? 'assertive' : 'polite'}>
-  <span class="tool-error__icon" aria-hidden="true">{variant === 'error' ? '⚠️' : variant === 'warning' ? '💡' : 'ℹ️'}</span>
   <div class="tool-error__body">
     <h3>{title}</h3>
     {#if message}<p>{message}</p>{/if}

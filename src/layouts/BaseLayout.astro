@@ -3,6 +3,7 @@ import '../styles/design-system.css';
 import '../styles/design-system-overrides.css';
 import { getAlternateLinks, getLocalizedPath, type Lang } from '../i18n/utils';
 import TrustBadges from '../components/TrustBadges.astro';
+import ToolIcon from '../components/ToolIcon.astro';
 import { pdfToolCategories, pdfTools } from '../data/tools';
 
 interface Props {
@@ -108,7 +109,7 @@ const navLabels = {
     <meta name="generator" content={Astro.generator} />
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
-    <meta name="theme-color" content="#f8fafc" />
+    <meta name="theme-color" content="#f7f6f3" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
@@ -148,7 +149,7 @@ const navLabels = {
           document.documentElement.dataset.theme = theme;
           document
             .querySelector('meta[name="theme-color"]')
-            ?.setAttribute('content', theme === 'dark' ? '#020617' : '#f8fafc');
+            ?.setAttribute('content', theme === 'dark' ? '#171615' : '#f7f6f3');
         };
 
         try {
@@ -199,7 +200,7 @@ const navLabels = {
                 {
                   convertTools.map((tool) => (
                     <a href={getLocalizedPath(lang, tool.route)}>
-                      <span aria-hidden="true">{tool.icon}</span>
+                      <ToolIcon name={tool.id} size="sm" />
                       {tool.title[lang]}
                     </a>
                   ))
@@ -214,7 +215,7 @@ const navLabels = {
                 {
                   pdfToolCategories.map((category) => (
                     <a href={getLocalizedPath(lang, `categoria/${category.id}`)}>
-                      <span aria-hidden="true">{category.icon}</span>
+                      <ToolIcon name={category.id} size="sm" />
                       {category.title[lang]}
                     </a>
                   ))
@@ -230,7 +231,14 @@ const navLabels = {
               aria-label={navLabels[lang].theme}
               data-theme-toggle
             >
-              <span class="theme-toggle__icon" aria-hidden="true" data-theme-toggle-icon>☀️</span>
+              <span class="theme-toggle__icon" aria-hidden="true" data-theme-toggle-icon>
+                <svg class="theme-toggle__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                  <circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
+                </svg>
+                <svg class="theme-toggle__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20.5 15.2A8.5 8.5 0 0 1 8.8 3.5 8.7 8.7 0 1 0 20.5 15.2Z" />
+                </svg>
+              </span>
               <span class="theme-toggle__text" data-theme-toggle-text
                 >{navLabels[lang].themeShort}</span
               >
@@ -307,7 +315,6 @@ const navLabels = {
         </nav>
 
         <section class="footer-privacy-card" aria-labelledby="footer-privacy-title">
-          <span aria-hidden="true">🔒</span>
           <div>
             <h2 id="footer-privacy-title">{footerLabels[lang].privacyTitle}</h2>
             <p>{footerLabels[lang].privacyText}</p>
@@ -363,10 +370,10 @@ const navLabels = {
 
         const sync = () => {
           const isDark = root.dataset.theme === 'dark';
-          if (icon) icon.textContent = isDark ? '🌙' : '☀️';
+          if (icon) icon.dataset.theme = isDark ? 'dark' : 'light';
           if (text) text.textContent = isDark ? darkLabel : lightLabel;
           button?.setAttribute('aria-pressed', String(isDark));
-          themeColor?.setAttribute('content', isDark ? '#020617' : '#f8fafc');
+          themeColor?.setAttribute('content', isDark ? '#171615' : '#f7f6f3');
         };
 
         button?.addEventListener('click', () => {
@@ -991,6 +998,148 @@ const navLabels = {
         .language-nav {
           justify-content: center;
         }
+      }
+
+      /* Shared editorial pass: quiet surfaces, consistent controls and the paper-and-ink palette. */
+      :root {
+        --pw-color-brand-200: #e8c3b9;
+        --pw-color-brand-400: #cf7561;
+        --pw-color-brand-900: #64291f;
+        --pw-shadow-brand: none;
+        --pw-shadow-focus: 0 0 0 3px var(--color-primary-soft);
+      }
+
+      body {
+        background: var(--color-bg) !important;
+        color: var(--color-text) !important;
+        line-height: 1.6;
+      }
+
+      .site-header::before {
+        background: var(--color-surface) !important;
+        border-bottom: 1px solid var(--color-border) !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+      }
+
+      .brand { gap: 0.5rem; color: var(--color-text) !important; font-weight: 600 !important; letter-spacing: -0.02em !important; }
+      .brand__mark { width: 2rem !important; height: 2rem !important; border-radius: 0.5rem !important; background: var(--color-primary) !important; box-shadow: none !important; font-weight: 600 !important; }
+      .brand strong { font-size: 1.125rem !important; }
+      .primary-nav a, .nav-dropdown summary, .site-login, .language-nav a { min-height: 2.25rem !important; border-radius: 0.5rem !important; color: var(--color-text-muted) !important; font-size: 0.9rem !important; font-weight: 500 !important; transition: background-color 160ms ease, color 160ms ease !important; }
+      .primary-nav { gap: 0.2rem !important; }
+      .primary-nav a, .nav-dropdown summary { padding-inline: 0.5rem !important; }
+      .primary-nav a:hover, .nav-dropdown summary:hover, .site-login:hover, .language-nav a:hover { background: var(--color-surface-soft) !important; color: var(--color-text) !important; transform: none !important; }
+      .nav-dropdown__panel { border-radius: 0.75rem !important; background: var(--color-surface) !important; box-shadow: var(--shadow-md) !important; }
+      .nav-dropdown__panel--grid strong { text-transform: none !important; letter-spacing: 0 !important; font-weight: 500 !important; }
+      .language-nav a.active { background: var(--color-surface-soft) !important; color: var(--color-text) !important; }
+      .theme-toggle, .tools-launcher { border-radius: 0.5rem !important; box-shadow: none !important; }
+      .theme-toggle { color: var(--color-text-muted) !important; font-weight: 500 !important; }
+      .theme-toggle__icon { display: grid; width: 1.125rem; height: 1.125rem; place-items: center; }
+      .theme-toggle__icon svg { width: 100%; height: 100%; }
+      .theme-toggle__moon { display: none; }
+      .theme-toggle__icon[data-theme='dark'] .theme-toggle__sun { display: none; }
+      .theme-toggle__icon[data-theme='dark'] .theme-toggle__moon { display: block; }
+      .site-register { min-height: 2.5rem !important; border-radius: 0.5rem !important; background: var(--color-primary) !important; box-shadow: none !important; font-weight: 600 !important; }
+
+      h1, h2, h3, h4 { color: var(--color-text) !important; font-weight: 500 !important; letter-spacing: -0.02em !important; }
+      .home-hero::before, .home-hero::after { display: none !important; }
+      .home-hero, .hero { text-align: left !important; justify-items: start !important; }
+      .home-hero { padding-block: clamp(3rem, 8vw, 6rem) 2rem !important; }
+      .home-hero.home-hero--product { padding-block: clamp(2rem, 4vw, 3rem) 2rem !important; }
+      .home-hero h1 { max-width: 16ch !important; font-size: clamp(2.5rem, 6vw, 4.5rem) !important; line-height: 1.04 !important; }
+      .home-hero.home-hero--product h1 { max-width: 22ch !important; font-size: clamp(2.5rem, 5vw, 4rem) !important; }
+      .home-hero__lead, .lead { max-width: 42rem !important; font-size: 1.125rem !important; }
+      .home-hero__eyebrow, .badge, .pw-badge { border: 0 !important; border-radius: 0.375rem !important; background: transparent !important; box-shadow: none !important; color: var(--color-text-muted) !important; padding: 0 !important; font-size: 0.8125rem !important; font-weight: 500 !important; }
+      .home-hero__stats span, .tools-count, .tool-filter, .status-pill { border-radius: 0.5rem !important; box-shadow: none !important; }
+      .tool-filter { min-height: 2.5rem !important; font-weight: 500 !important; }
+      .home-tool-card, .category-card, .tool-card, .pw-card, .card, .home-seo-card { border-color: var(--color-border) !important; border-radius: 0.75rem !important; background: var(--color-surface) !important; box-shadow: none !important; transition: border-color 160ms ease, background-color 160ms ease !important; }
+      .home-tool-card::before { display: none !important; }
+      .home-tool-card:hover, .category-card:hover, .tool-card:not(.tool-card--disabled):hover, .pw-card:hover, .card:hover { transform: none !important; border-color: var(--color-border-strong) !important; box-shadow: none !important; }
+      .home-tool-card__icon::after { display: none !important; }
+      .home-tool-card__icon, .category-card__icon, .home-seo-card__icon { width: 2.5rem !important; height: 2.5rem !important; border-radius: 0.5rem !important; background: var(--color-primary-soft) !important; color: var(--color-primary) !important; box-shadow: none !important; }
+      .home-tool-card__category { color: var(--color-text-muted) !important; text-transform: none !important; letter-spacing: 0 !important; font-weight: 500 !important; }
+      .home-tool-card strong { font-weight: 500 !important; letter-spacing: -0.01em !important; }
+      .home-tool-card__action { opacity: 1 !important; transform: none !important; font-weight: 500 !important; }
+      .status-pill { background: var(--color-surface-soft) !important; color: var(--color-text-muted) !important; font-weight: 400 !important; }
+      .pw-button, .btn, .home-hero__cta, .featured-multitool__cta { min-height: 2.75rem !important; border-radius: 0.5rem !important; box-shadow: none !important; font-weight: 600 !important; transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease !important; }
+      .pw-button--primary, .btn-primary, .home-hero__cta--primary, .featured-multitool__cta { background: var(--color-primary) !important; color: #fff !important; }
+      .pw-button:hover, .btn:hover, .home-hero__cta:hover { transform: none !important; box-shadow: none !important; }
+      .site-footer { color: var(--color-text-muted) !important; }
+      .site-footer__inner a { font-weight: 500 !important; }
+      .tool-page { gap: clamp(1rem, 2vw, 1.5rem) !important; }
+      .tool-page__breadcrumbs { gap: 0.5rem !important; margin-top: 0.75rem !important; color: var(--color-text-muted) !important; font-size: 0.8125rem !important; font-weight: 400 !important; }
+      .tool-page__hero { grid-template-columns: minmax(0, 1fr) auto !important; gap: 2rem !important; padding: clamp(1rem, 2vw, 1.5rem) 0 !important; border: 0 !important; border-radius: 0 !important; border-bottom: 1px solid var(--color-border) !important; background: transparent !important; box-shadow: none !important; }
+      .tool-page__hero-copy { gap: 1rem !important; }
+      .tool-page__hero h1 { max-width: 17ch !important; font-size: clamp(2.5rem, 6vw, 4rem) !important; line-height: 1.04 !important; letter-spacing: -0.025em !important; }
+      .tool-page__hero p { max-width: 52rem !important; font-size: 1.0625rem !important; }
+      .tool-page__badge { padding: 0 !important; border-radius: 0 !important; background: transparent !important; color: var(--color-text-muted) !important; font-size: 0.8125rem !important; font-weight: 500 !important; letter-spacing: 0 !important; text-transform: none !important; }
+      .tool-page__hero-visual { width: 9rem !important; border-radius: 0.75rem !important; background: var(--color-surface) !important; box-shadow: none !important; transform: none !important; color: var(--color-primary) !important; }
+      .tool-page__hero-visual strong { min-width: 0; overflow-wrap: anywhere; }
+      .tool-page__hero-visual small { color: var(--color-text-muted) !important; font-weight: 400 !important; text-transform: none !important; letter-spacing: 0 !important; }
+      .tool-page--multitool { gap: clamp(0.75rem, 1.5vw, 1.125rem) !important; }
+      .tool-page--multitool .tool-page__hero { grid-template-columns: minmax(0, 1fr) !important; padding-block: 0.75rem !important; }
+      .tool-page--multitool .tool-page__hero-visual { display: none !important; }
+      .tool-page--multitool .multi-tool { margin-top: 0 !important; }
+      .tool-page--multitool .pdf-dropzone--compact { min-height: 116px !important; padding: 18px !important; }
+      .tool-page__section, .tool-page__info-grid article { border-color: var(--color-border) !important; border-radius: 0.75rem !important; background: var(--color-surface) !important; box-shadow: none !important; }
+      .tool-page__section--trust { background: var(--color-surface) !important; }
+      .tool-page__section-head > span { border-radius: 0.5rem !important; background: var(--color-primary-soft) !important; color: var(--color-primary) !important; font-weight: 500 !important; }
+      .tool-page__steps li { border: 1px solid var(--color-border) !important; border-radius: 0.625rem !important; background: var(--color-surface-soft) !important; }
+      .tool-page__steps li::before { border-radius: 0.375rem !important; background: var(--color-primary) !important; font-weight: 500 !important; }
+      .tool-page__faq-list details, .tool-page__related-grid a { border-color: var(--color-border) !important; border-radius: 0.625rem !important; background: var(--color-surface) !important; box-shadow: none !important; }
+      .tool-page__related-grid span { color: var(--color-text-muted) !important; font-weight: 400 !important; }
+      .quick-tools { border-radius: 0.75rem !important; background: var(--color-surface) !important; box-shadow: none !important; }
+      .quick-tools__list a { border-radius: 0.5rem !important; background: var(--color-surface-soft) !important; font-weight: 500 !important; }
+      .featured-multitool { grid-template-columns: minmax(0, 1fr) auto !important; border-radius: 0.75rem !important; background: var(--color-surface) !important; box-shadow: none !important; }
+      .featured-multitool__eyebrow { border-radius: 0 !important; background: transparent !important; color: var(--color-text-muted) !important; font-weight: 500 !important; letter-spacing: 0 !important; text-transform: none !important; }
+      .featured-multitool h2 { font-size: clamp(1.75rem, 4vw, 2.5rem) !important; line-height: 1.1 !important; }
+      .featured-multitool__badges span { border-radius: 0.375rem !important; font-weight: 400 !important; }
+      .featured-multitool__visual { width: clamp(8rem, 14vw, 10rem) !important; border: 1px solid var(--color-border) !important; border-radius: 0.75rem !important; box-shadow: none !important; transform: none !important; }
+      .home-tool-card--featured { border-color: var(--color-primary) !important; box-shadow: none !important; }
+      .trust-badges li { border-color: var(--color-border) !important; border-radius: 0.375rem !important; background: var(--color-surface-soft) !important; color: var(--color-text-muted) !important; font-weight: 400 !important; }
+      .footer-privacy-card { border-radius: 0.75rem !important; background: var(--color-surface) !important; box-shadow: none !important; }
+      .pdf-dropzone-shell { gap: 0.75rem !important; }
+      .pdf-dropzone__privacy { font-size: 0.8125rem !important; }
+      .uploaded-file, .tool-result, .tool-processing { border-radius: 0.625rem !important; box-shadow: none !important; }
+      .tool-page__app > :is(section, form, article, div[class]) { min-width: 0; margin: 0 !important; padding: clamp(1rem, 2vw, 1.5rem) !important; border: 1px solid var(--color-border) !important; border-radius: 0.75rem !important; background: var(--color-surface) !important; background-image: none !important; box-shadow: none !important; }
+      .tool-page__app :is(.panel, .side-card, .tool-options-panel, .privacy-card, [class*='__hero-card'], [class*='__file-card'], [class*='__signature-card'], [class*='__settings'], [class*='__metrics'], [class*='__summary'], [class*='__options'], [class*='__upload-card'], [class$='__result'], [class$='__preview'], [class*='__card']:not([class*='--active']):not([class*='--selected']):not([class*='--dragging']):not([class*='--drop-target'])) { border: 1px solid var(--color-border) !important; border-radius: 0.625rem !important; background: var(--color-surface) !important; background-image: none !important; box-shadow: none !important; }
+      .tool-page__app :is(.pdf-dropzone, [class$='__dropzone']) { min-height: 8rem !important; padding: 1rem 1.25rem !important; border: 1px dashed var(--color-border-strong) !important; border-radius: 0.625rem !important; background: var(--color-surface-soft) !important; background-image: none !important; color: var(--color-text) !important; box-shadow: none !important; transform: none !important; text-align: left !important; }
+      .tool-page__app :is(.pdf-dropzone:hover, .pdf-dropzone:focus-visible, .pdf-dropzone--active, [class$='__dropzone']:hover, [class$='__dropzone']:focus-visible, [class*='__dropzone--active']) { border-color: var(--color-primary) !important; background: var(--color-primary-soft) !important; background-image: none !important; box-shadow: 0 0 0 3px var(--color-primary-soft) !important; outline: none !important; transform: none !important; }
+      .tool-page__app .pdf-dropzone { grid-template-columns: auto minmax(0, 1fr) !important; place-items: center start !important; gap: 1rem !important; }
+      .tool-page__app .pdf-dropzone__glow, .tool-page__app .pdf-dropzone__grid { display: none !important; }
+      .tool-page__app .pdf-dropzone__icon-stack { width: 3rem !important; height: 3rem !important; }
+      .tool-page__app .pdf-dropzone__icon-card { width: 2rem !important; height: 2.5rem !important; border: 1px solid var(--color-border) !important; border-radius: 0.375rem !important; background: var(--color-surface) !important; color: var(--color-primary) !important; box-shadow: none !important; animation: none !important; }
+      .tool-page__app .pdf-dropzone__icon-card--back { color: var(--color-text-muted) !important; }
+      .tool-page__app .pdf-dropzone__copy { gap: 0.2rem !important; }
+      .tool-page__app .pdf-dropzone__copy strong { font-size: 1rem !important; letter-spacing: 0 !important; }
+      .tool-page__app .pdf-dropzone__copy span, .tool-page__app .pdf-dropzone__copy small, .tool-page__app .pdf-dropzone__privacy { color: var(--color-text-muted) !important; font-size: 0.875rem !important; font-weight: 400 !important; }
+      .tool-page__app .images-pdf-tool__dropzone { grid-template-columns: 3rem minmax(0, 1fr) !important; grid-template-rows: auto auto auto !important; place-items: center start !important; gap: 0.25rem 1rem !important; }
+      .tool-page__app .images-pdf-tool__drop-icon { grid-row: 1 / 4 !important; display: grid !important; width: 3rem !important; height: 3rem !important; place-items: center !important; border-radius: 0.5rem !important; background: var(--color-primary-soft) !important; color: var(--color-primary) !important; font-size: 0.8rem !important; font-weight: 600 !important; }
+      .tool-page__app .images-pdf-tool__dropzone em { justify-self: start !important; margin-top: 0.5rem !important; padding: 0 !important; border-radius: 0 !important; background: transparent !important; color: var(--color-primary) !important; font-style: normal !important; font-weight: 600 !important; }
+      .tool-page__app :is([class$='__eyebrow'], .eyebrow) { padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--color-text-muted) !important; font-size: 0.8125rem !important; font-weight: 500 !important; letter-spacing: 0 !important; text-transform: none !important; }
+      .privacy-card, .category-editorial__copy, .category-popular, .category-faq details { border-color: var(--color-border) !important; border-radius: 0.75rem !important; background: var(--color-surface) !important; box-shadow: none !important; }
+      .privacy-card--highlight, .merge-pro { background: var(--color-surface) !important; }
+      [data-theme='dark'] .privacy-card--highlight, [data-theme='dark'] .merge-pro { background: var(--color-surface) !important; }
+      .tool-page__app :is(input:not([type='checkbox']):not([type='radio']):not([type='file']), select, textarea) { min-height: 2.75rem !important; border: 1px solid var(--color-border-strong) !important; border-radius: 0.5rem !important; background: var(--color-surface) !important; color: var(--color-text) !important; box-shadow: none !important; }
+      .tool-page__app :is(input, select, textarea):focus-visible { border-color: var(--color-primary) !important; outline: 3px solid var(--color-primary-soft) !important; outline-offset: 1px !important; }
+      .tool-page__app :is(label, legend) { color: var(--color-text) !important; font-weight: 500 !important; }
+      .tool-page__app strong { font-weight: 500 !important; }
+      .tool-page__app button:not(.pdf-dropzone):not(.pdf-result-modal__backdrop):not(.pdf-result-modal__close) { min-height: 2.5rem; border-radius: 0.5rem !important; box-shadow: none !important; font-weight: 500 !important; transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease !important; }
+      .tool-page__app button:is([class*='__primary'], [class*='__cta'], [class*='__generate'], [class*='__download'], .primary, .primary-action, .btn-primary) { border: 1px solid var(--color-primary) !important; background: var(--color-primary) !important; background-image: none !important; color: #fff !important; }
+      .tool-page__app button:is([class*='__secondary'], [class*='__clear'], [class*='__reset'], .secondary, .ghost-action) { border: 1px solid var(--color-border-strong) !important; background: var(--color-surface) !important; background-image: none !important; color: var(--color-text) !important; }
+      .tool-page__app button:is([class*='__danger'], .danger-action) { border: 1px solid var(--color-danger-soft) !important; background: var(--color-danger-soft) !important; color: var(--color-danger) !important; }
+      .tool-page__app button:hover:not(:disabled) { transform: none !important; box-shadow: none !important; }
+      .tool-page__app :is([class*='__message'], [class*='__empty'], [class*='__notice'], [class*='__warning'], [class*='__alert']) { border-radius: 0.5rem !important; box-shadow: none !important; font-weight: 400 !important; }
+      [data-theme='dark'] .tool-page__app button:is([class*='__primary'], [class*='__cta'], [class*='__generate'], [class*='__download'], .primary, .primary-action, .btn-primary) { color: #201f1d !important; }
+      .pdf-result-modal__dialog { border: 1px solid var(--color-border) !important; border-radius: 0.75rem !important; background: var(--color-surface) !important; box-shadow: var(--shadow-lg) !important; }
+      .pdf-result-modal__header { border-color: var(--color-border) !important; background: var(--color-surface) !important; }
+      @media (max-width: 760px) {
+        .home-hero { padding-top: 2.5rem !important; }
+        .home-hero__actions { justify-content: flex-start !important; }
+        .tool-page__hero { grid-template-columns: 1fr !important; gap: 1.5rem !important; }
+        .tool-page__hero-visual { width: 7rem !important; }
+        .featured-multitool { grid-template-columns: 1fr !important; }
+        .featured-multitool__visual { justify-self: start !important; }
       }
     </style>
   </body>

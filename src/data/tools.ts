@@ -10,7 +10,6 @@ export interface PdfToolCategory {
   id: ToolCategoryId;
   title: LocalizedText;
   description: LocalizedText;
-  icon: string;
   seo: { title: LocalizedText; description: LocalizedText };
 }
 
@@ -20,7 +19,6 @@ export interface PdfTool {
   description: LocalizedText;
   category: ToolCategoryId;
   route: string;
-  icon: string;
   status: ToolStatus;
   keywords: string[];
   seo: { title: LocalizedText; description: LocalizedText };
@@ -41,7 +39,6 @@ export const pdfToolCategories = [
       es: 'Une, divide, rota, reordena y elimina páginas de documentos PDF sin subirlos a ningún servidor.',
       en: 'Merge, split, rotate, reorder and delete pages from PDF documents without uploading them to any server.',
     },
-    icon: '🗂️',
     seo: {
       title: {
         es: 'Herramientas para organizar PDF online y privado',
@@ -60,7 +57,6 @@ export const pdfToolCategories = [
       es: 'Convierte imágenes y documentos a PDF o extrae formatos comunes desde tus archivos.',
       en: 'Convert images and documents to PDF or export common formats from your files.',
     },
-    icon: '🔁',
     seo: {
       title: {
         es: 'Convertidores PDF online en el navegador',
@@ -79,7 +75,6 @@ export const pdfToolCategories = [
       es: 'Reduce peso, mejora archivos y prepara documentos PDF para compartirlos mejor.',
       en: 'Reduce file size, improve files and prepare PDF documents for easier sharing.',
     },
-    icon: '⚡',
     seo: {
       title: {
         es: 'Herramientas para optimizar PDF online',
@@ -98,7 +93,6 @@ export const pdfToolCategories = [
       es: 'Firma visualmente, revisa límites de protección y gestiona PDFs manteniendo el control de tus archivos.',
       en: 'Visually sign, review protection limits and manage PDFs while keeping control of your files.',
     },
-    icon: '🔐',
     seo: {
       title: { es: 'Herramientas de seguridad PDF privadas', en: 'Private PDF security tools' },
       description: {
@@ -114,7 +108,6 @@ export const pdfToolCategories = [
       es: 'Edita metadatos, numera páginas, añade marcas de agua y prepara pequeñas modificaciones de documentos PDF.',
       en: 'Edit metadata, number pages, add watermarks and prepare small changes to PDF documents.',
     },
-    icon: '✏️',
     seo: {
       title: {
         es: 'Herramientas para editar PDF en el navegador',
@@ -133,7 +126,6 @@ export const pdfToolCategories = [
       es: 'Herramientas auxiliares para revisar, limpiar, probar y preparar archivos PDF.',
       en: 'Helper tools to review, clean, test and prepare PDF files.',
     },
-    icon: '🧰',
     seo: {
       title: { es: 'Utilidades PDF online privadas', en: 'Private online PDF utilities' },
       description: {
@@ -149,14 +141,13 @@ const available = 'available' as const;
 export const pdfTools = [
   {
     id: 'pdf-multitool',
-    title: { es: 'Multiherramienta PDF', en: 'PDF multitool' },
+    title: { es: 'Editor PDF', en: 'PDF editor' },
     description: {
       es: 'Une, reordena, rota, elimina, divide por selección y añade texto visible desde una sola herramienta.',
       en: 'Merge, reorder, rotate, delete, split by selection and add visible text from a single tool.',
     },
     category: 'organizar',
     route: 'multiherramienta-pdf',
-    icon: '🧩',
     status: available,
     keywords: [
       'multiherramienta pdf',
@@ -173,8 +164,8 @@ export const pdfTools = [
     ],
     seo: {
       title: {
-        es: 'Multiherramienta PDF online gratis y privada',
-        en: 'Free private online PDF multitool',
+        es: 'Editor PDF online, gratis y privado',
+        en: 'Free private online PDF editor',
       },
       description: {
         es: 'Edita PDFs desde una sola pantalla: unir, reordenar, rotar, eliminar, dividir por selección y añadir texto visible sin subir archivos.',
@@ -191,7 +182,6 @@ export const pdfTools = [
     },
     category: 'organizar',
     route: 'unir-pdf',
-    icon: '➕',
     status: available,
     keywords: ['unir pdf', 'combinar pdf', 'merge pdf', 'pdf-lib'],
     seo: {
@@ -214,7 +204,6 @@ export const pdfTools = [
     },
     category: 'organizar',
     route: 'ordenar-pdf',
-    icon: '↕️',
     status: available,
     keywords: [
       'ordenar pdf',
@@ -244,7 +233,6 @@ export const pdfTools = [
     },
     category: 'organizar',
     route: 'eliminar-paginas-pdf',
-    icon: '🗑️',
     status: available,
     keywords: [
       'eliminar paginas pdf',
@@ -274,7 +262,6 @@ export const pdfTools = [
     },
     category: 'organizar',
     route: 'dividir-pdf',
-    icon: '✂️',
     status: available,
     keywords: ['dividir pdf', 'separar pdf', 'extraer páginas pdf', 'split pdf', 'pdf-lib'],
     seo: {
@@ -297,7 +284,6 @@ export const pdfTools = [
     },
     category: 'organizar',
     route: 'rotar-pdf',
-    icon: '🔄',
     status: available,
     keywords: ['rotar pdf', 'girar pdf', 'rotate pdf', 'rotar paginas pdf', 'pdf-lib'],
     seo: {
@@ -317,7 +303,6 @@ export const pdfTools = [
     },
     category: 'edicion',
     route: 'cambiar-tamano-pdf',
-    icon: '↔️',
     status: available,
     keywords: [
       'cambiar tamaño pdf',
@@ -348,7 +333,6 @@ export const pdfTools = [
     },
     category: 'optimizar',
     route: 'comprimir-pdf',
-    icon: '📦',
     status: available,
     keywords: [
       'comprimir pdf',
@@ -375,7 +359,6 @@ export const pdfTools = [
     },
     category: 'edicion',
     route: 'marca-de-agua-pdf',
-    icon: '💧',
     status: available,
     keywords: [
       'marca de agua pdf',
@@ -404,7 +387,6 @@ export const pdfTools = [
     },
     category: 'seguridad',
     route: 'firmar-pdf',
-    icon: '✍️',
     status: available,
     keywords: ['firmar pdf', 'firma pdf', 'firma visual', 'sign pdf', 'signature pdf', 'pdf-lib'],
     seo: {
@@ -427,7 +409,6 @@ export const pdfTools = [
     },
     category: 'utilidad',
     route: 'extraer-texto-pdf',
-    icon: '📝',
     status: available,
     keywords: [
       'extraer texto pdf',
@@ -457,7 +438,6 @@ export const pdfTools = [
     },
     category: 'convertir',
     route: 'extraer-imagenes-pdf',
-    icon: '🖼️',
     status: available,
     keywords: [
       'extraer imagenes pdf',
@@ -488,7 +468,6 @@ export const pdfTools = [
     },
     category: 'convertir',
     route: 'escanear-pdf',
-    icon: '📷',
     status: available,
     keywords: [
       'escanear pdf',
@@ -516,7 +495,6 @@ export const pdfTools = [
     },
     category: 'convertir',
     route: 'imagenes-a-pdf',
-    icon: '🖼️',
     status: available,
     keywords: [
       'imagenes a pdf',
@@ -547,7 +525,6 @@ export const pdfTools = [
     },
     category: 'convertir',
     route: 'jpg-a-pdf',
-    icon: '🖼️',
     status: available,
     keywords: ['jpg a pdf', 'imagen a pdf', 'jpg to pdf', 'pdf-lib'],
     seo: {
@@ -570,7 +547,6 @@ export const pdfTools = [
     },
     category: 'convertir',
     route: 'pdf-a-jpg',
-    icon: '🧾',
     status: available,
     keywords: ['pdf a jpg', 'convertir pdf imagen', 'pdf to jpg', 'pdf.js'],
     seo: {
@@ -593,7 +569,6 @@ export const pdfTools = [
     },
     category: 'utilidad',
     route: 'generar-pdf-prueba',
-    icon: '🧪',
     status: available,
     keywords: [
       'generar pdf prueba',
@@ -623,7 +598,6 @@ export const pdfTools = [
     },
     category: 'utilidad',
     route: 'reparar-pdf',
-    icon: '🩹',
     status: available,
     keywords: ['reparar pdf', 'pdf dañado', 'repair pdf', 'pdf-lib'],
     seo: {
@@ -646,7 +620,6 @@ export const pdfTools = [
     },
     category: 'edicion',
     route: 'aplanar-pdf',
-    icon: '📌',
     status: available,
     keywords: [
       'aplanar pdf',
@@ -676,7 +649,6 @@ export const pdfTools = [
     },
     category: 'convertir',
     route: 'pdf-a-png',
-    icon: '🖼️',
     status: available,
     keywords: ['pdf a png', 'convertir pdf png', 'pdf imagen sin perdida', 'pdf to png', 'lossless image'],
     seo: {
@@ -696,7 +668,6 @@ export const pdfTools = [
     },
     category: 'convertir',
     route: 'pdf-a-webp',
-    icon: '🌐',
     status: available,
     keywords: ['pdf a webp', 'convertir pdf webp', 'pdf imagen ligera', 'pdf to webp', 'web image'],
     seo: {
@@ -716,7 +687,6 @@ export const pdfTools = [
     },
     category: 'seguridad',
     route: 'proteger-pdf',
-    icon: '🛡️',
     status: 'guide',
     keywords: ['proteger pdf', 'contraseña pdf', 'cifrar pdf', 'protect pdf', 'pdf security'],
     seo: {
@@ -739,7 +709,6 @@ export const pdfTools = [
     },
     category: 'seguridad',
     route: 'desbloquear-pdf',
-    icon: '🔓',
     status: 'guide',
     keywords: ['desbloquear pdf', 'quitar contraseña pdf', 'unlock pdf', 'password pdf', 'pdf.js'],
     seo: {
@@ -762,7 +731,6 @@ export const pdfTools = [
     },
     category: 'edicion',
     route: 'editar-metadatos-pdf',
-    icon: '🏷️',
     status: available,
     keywords: ['metadatos pdf', 'editar pdf', 'titulo pdf', 'autor pdf', 'pdf metadata', 'pdf-lib'],
     seo: {
@@ -785,7 +753,6 @@ export const pdfTools = [
     },
     category: 'edicion',
     route: 'numerar-paginas-pdf',
-    icon: '🔢',
     status: available,
     keywords: [
       'numerar pdf',

@@ -1,5 +1,4 @@
 ---
-import RotatePdfTool from '../../components/RotatePdfToolProFixed.svelte';
 import ToolPageLayout from '../../layouts/ToolPageLayout.astro';
 import { getLocalizedPath, isLang, type Lang } from '../../i18n/utils';
 import { locales } from '../../i18n/ui';
@@ -18,35 +17,35 @@ const currentLang = lang as Lang;
 const copy = {
   es: {
     title: 'Rotar PDF online gratis y privado',
-    description: 'Rota visualmente páginas individuales de un PDF directamente en tu navegador. Gratis, privado y sin subir archivos a ningún servidor.',
+    description: 'Gira páginas individuales o seleccionadas de un PDF y prepara una copia nueva con el Editor PDF, desde el navegador.',
     badge: '100% privado · Sin subidas · En tu navegador',
     h1: 'Rotar PDF online',
-    lead: 'Visualiza miniaturas de cada página, gira páginas individuales o todo el documento y descarga una copia nueva del PDF rotado.',
+    lead: 'En el Editor PDF puedes revisar las miniaturas, girar una página o una selección y descargar una copia rotada sin modificar el original.',
     steps: [
-      { text: 'Selecciona un archivo PDF desde tu dispositivo.' },
-      { text: 'Usa las miniaturas para girar páginas concretas o aplica giros rápidos a todo el documento.' },
-      { text: 'Pulsa generar y descargar para crear automáticamente la copia rotada en tu navegador.' },
+      { text: 'Pulsa «Ir a la herramienta» para abrir el editor PDF.' },
+      { text: 'Carga el PDF y marca las páginas que quieras girar; también puedes seleccionar todas.' },
+      { text: 'Revisa el orden y la orientación y genera una copia nueva del documento.' },
     ],
     infoBlocks: [
-      { title: 'Rotar PDF sin subir archivos', text: 'La previsualización se genera en el navegador con pdf.js y la modificación final se hace con pdf-lib. El archivo original no se modifica ni se envía a ningún servidor.' },
-      { title: 'Rotación visual por página', text: 'Puedes revisar miniaturas, girar páginas individuales y generar una copia nueva sin modificar el documento original.' },
+      { title: 'Girar páginas PDF online', text: 'El editor PDF trabaja localmente en el navegador y no envía tu documento a un servidor.' },
+      { title: 'Rotar páginas concretas o una selección', text: 'Usa las miniaturas para revisar cada página y aplica giros individuales o en lote antes de exportar una copia.' },
     ],
     footer: 'Tus archivos se procesan localmente en tu navegador.',
   },
   en: {
     title: 'Rotate PDF online for free and privately',
-    description: 'Visually rotate individual PDF pages directly in your browser. Free, private and without uploading files to any server.',
+    description: 'Rotate individual or selected PDF pages and prepare a new copy with the PDF editor in your browser.',
     badge: '100% private · No uploads · In your browser',
     h1: 'Rotate PDF online',
-    lead: 'Preview thumbnails for every page, rotate individual pages or the whole document, and download a new rotated PDF copy.',
+    lead: 'Use the PDF editor to review thumbnails, rotate one page or a selection, and download a rotated copy without changing the original.',
     steps: [
-      { text: 'Select a PDF file from your device.' },
-      { text: 'Use thumbnails to rotate specific pages or apply quick rotations to the whole document.' },
-      { text: 'Click generate and download to automatically create the rotated copy in your browser.' },
+      { text: 'Select “Go to tool” to open the PDF editor.' },
+      { text: 'Load the PDF and mark the pages to rotate; you can also select them all.' },
+      { text: 'Review the order and orientation, then create a new document copy.' },
     ],
     infoBlocks: [
-      { title: 'Rotate PDF without uploads', text: 'The preview is generated in the browser with pdf.js and the final edit is made with pdf-lib. The original file is not changed and is never sent to a server.' },
-      { title: 'Visual page rotation', text: 'You can review thumbnails, rotate individual pages and generate a new copy without modifying the original document.' },
+      { title: 'Rotate PDF pages online', text: 'The PDF editor works locally in your browser and does not send your document to a server.' },
+      { title: 'Rotate selected pages or the whole document', text: 'Use thumbnails to review each page and apply individual or bulk rotations before exporting a copy.' },
     ],
     footer: 'Your files are processed locally in your browser.',
   },
@@ -61,6 +60,7 @@ const pageCopy = copy[currentLang];
   description={pageCopy.description}
   path="rotar-pdf"
   toolId="rotate-pdf"
+  redirectToMultitool={true}
   badge={pageCopy.badge}
   h1={pageCopy.h1}
   lead={pageCopy.lead}
@@ -68,5 +68,4 @@ const pageCopy = copy[currentLang];
   infoBlocks={pageCopy.infoBlocks}
   footer={pageCopy.footer}
 >
-  <RotatePdfTool client:load lang={currentLang} />
 </ToolPageLayout>

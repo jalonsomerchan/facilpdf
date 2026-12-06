@@ -15,7 +15,7 @@
   $: labels =
     lang === 'en'
       ? {
-          generate: '⚡ View and download PDF',
+          generate: 'View and download PDF',
           generating: 'Generating PDF…',
           enlarge: 'Enlarge thumbnail',
           close: 'Close enlarged thumbnail',
@@ -23,7 +23,7 @@
           empty: 'The thumbnail is not ready yet.',
         }
       : {
-          generate: '⚡ Ver y Descargar PDF',
+          generate: 'Ver y Descargar PDF',
           generating: 'Generando PDF…',
           enlarge: 'Ampliar miniatura',
           close: 'Cerrar miniatura ampliada',
@@ -48,8 +48,8 @@
 
     root.querySelectorAll<HTMLButtonElement>('.side-actions .primary-action').forEach((button) => {
       const text = button.textContent?.trim() ?? '';
-      button.textContent = /Generando|Generating/.test(text) ? `⚡ ${labels.generating}` : labels.generate;
-      button.setAttribute('aria-label', labels.generate.replace('⚡ ', ''));
+      button.textContent = /Generando|Generating/.test(text) ? `${labels.generating}` : labels.generate;
+      button.setAttribute('aria-label', labels.generate.replace('', ''));
     });
 
     root.querySelectorAll<HTMLElement>('.multi-page').forEach((card) => {

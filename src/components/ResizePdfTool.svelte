@@ -163,7 +163,6 @@
       <h2 id="resize-tool-title">{t.title}</h2>
       <p>{t.intro}</p>
     </div>
-    <strong aria-hidden="true">↔️</strong>
   </header>
 
   <PdfDropzone
@@ -216,7 +215,7 @@
             step="2"
           /><small>{t.marginHelp}</small></label
         >
-        <p class="new-pdf-tool__note">🔒 {t.local}</p>
+        <p class="new-pdf-tool__note">{t.local}</p>
         <div class="new-pdf-tool__actions">
           <button class="primary" type="submit" disabled={!canGenerate}
             >{isProcessing ? t.generating : t.generate}</button

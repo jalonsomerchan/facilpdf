@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy, tick } from 'svelte';
+  import { RotateCcw, Trash } from '@lucide/svelte';
   import { PDFDocument, degrees, rgb, StandardFonts } from 'pdf-lib';
   import PdfDropzone from './PdfDropzone.svelte';
   import PdfResultModal from './PdfResultModal.svelte';
@@ -38,7 +39,7 @@
 
   const copy = {
     es: {
-      title: 'Multiherramienta PDF',
+      title: 'Editor PDF',
       intro:
         'Une, reordena, rota, elimina, divide por selección y añade texto a tus PDFs desde una sola pantalla. Todo se procesa localmente en tu navegador.',
       dropTitle: 'Arrastra uno o varios PDF aquí',
@@ -97,16 +98,16 @@
       needPages: 'Selecciona o conserva al menos una página para generar el PDF.',
       needSelected: 'Selecciona al menos una página para exportar solo la selección.',
       createError: 'No se pudo generar el PDF. Revisa que los archivos no estén dañados o protegidos.',
-      previewTitle: 'Vista previa de la multiherramienta PDF',
+      previewTitle: 'Vista previa del Editor PDF',
       closePreview: 'Cerrar vista previa',
-      outputName: 'facilpdf-multiherramienta.pdf',
+      outputName: 'facilpdf-editor.pdf',
       processingStep1: 'Leyendo documentos',
       processingStep2: 'Copiando páginas',
       processingStep3: 'Aplicando rotaciones y texto',
       processingStep4: 'Preparando descarga',
     },
     en: {
-      title: 'PDF multitool',
+      title: 'PDF editor',
       intro:
         'Merge, reorder, rotate, delete, split by selection and add text to your PDFs from one screen. Everything runs locally in your browser.',
       dropTitle: 'Drag one or more PDFs here',
@@ -165,9 +166,9 @@
       needPages: 'Select or keep at least one page to generate the PDF.',
       needSelected: 'Select at least one page to export only the selection.',
       createError: 'The PDF could not be generated. Check that files are not damaged or protected.',
-      previewTitle: 'PDF multitool preview',
+      previewTitle: 'PDF editor preview',
       closePreview: 'Close preview',
-      outputName: 'facilpdf-multitool.pdf',
+      outputName: 'facilpdf-editor.pdf',
       processingStep1: 'Reading documents',
       processingStep2: 'Copying pages',
       processingStep3: 'Applying rotations and text',
@@ -688,7 +689,7 @@
               <button type="button" on:click={() => rotatePage(item.id, -90)} aria-label={t.rotateLeft}>↶</button>
               <button type="button" on:click={() => rotatePage(item.id, 90)} aria-label={t.rotateRight}>↷</button>
               <button type="button" class="multi-page__select" on:click={() => toggleSelected(item.id)} disabled={!item.kept} aria-label={t.selectPage}>✓</button>
-              <button type="button" class="multi-page__delete" on:click={() => toggleKept(item.id)} aria-label={t.keepPage}>{item.kept ? '×' : '+'}</button>
+              <button type="button" class="multi-page__delete" on:click={() => toggleKept(item.id)} aria-label={t.keepPage} title={t.keepPage}>{#if item.kept}<Trash size={16} strokeWidth={1.75} aria-hidden="true" />{:else}<RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" />{/if}</button>
             </div>
           </article>
         {/each}

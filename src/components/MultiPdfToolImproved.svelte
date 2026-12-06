@@ -1,7 +1,36 @@
 <script lang="ts">
   import { onDestroy, onMount, tick } from 'svelte';
+  import {
+    ArrowDownToLine,
+    ArrowDownUp,
+    ArrowLeftRight,
+    ArrowUpToLine,
+    Check,
+    ChevronLeft,
+    ChevronRight,
+    CopyPlus,
+    Eraser,
+    FileText,
+    Files,
+    ListChecks,
+    ListFilter,
+    ListRestart,
+    Maximize,
+    Plus,
+    RotateCcw,
+    RotateCw,
+    Square,
+    SquareCheck,
+    Trash,
+    Undo2,
+    X,
+    ZoomIn,
+    ZoomOut,
+  } from '@lucide/svelte';
   import { PDFDocument, StandardFonts, degrees, rgb } from 'pdf-lib';
   import PdfDropzone from './PdfDropzone.svelte';
+  import EditorExtras from './EditorExtras.svelte';
+  import VisualPdfEditor from './VisualPdfEditor.svelte';
   import PdfResultModal from './PdfResultModal.svelte';
   import ProcessingState from './ProcessingState.svelte';
   import ResultState from './ResultState.svelte';
@@ -86,10 +115,8 @@
 
   const copy = {
     es: {
-      title: 'Multiherramienta PDF',
-      intro:
-        'Organiza, selecciona y edita páginas con acciones rápidas antes de crear tu nuevo PDF.',
-      eyebrow: 'Privado y local',
+      title: 'Editor PDF',
+      intro: 'Ordena páginas y aplica cambios antes de exportar.',
       dropTitle: 'Arrastra tus PDF aquí',
       addMoreTitle: 'Añadir más archivos PDF',
       dropActive: 'Suelta para añadir al editor',
@@ -103,10 +130,14 @@
       selected: 'seleccionadas',
       finalPages: 'páginas',
       files: 'archivos',
-      options: 'Opciones de la multiherramienta',
+      fileList: 'Archivos cargados',
+      options: 'Opciones del editor PDF',
       output: 'PDF de salida',
+      outputSettings: 'Exportación',
       outputAll: 'Todas las páginas visibles',
       outputSelected: 'Solo páginas marcadas',
+      outputAllShort: 'Todas',
+      outputSelectedShort: 'Marcadas',
       outputHelpAll: 'Se exportarán todas las páginas que no hayas eliminado.',
       outputHelpSelected: 'Se exportarán únicamente las páginas con la marca azul.',
       outputFileName: 'Nombre del archivo',
@@ -130,8 +161,11 @@
         'bottom-right': 'Abajo, derecha',
         'top-right': 'Arriba, derecha',
       },
-      selection: 'Selección y acciones',
-      selectionHelp: 'Las páginas marcadas se usan al elegir “Solo páginas marcadas”.',
+      selection: 'Páginas',
+      selectionHelp: 'Selecciona, arrastra para ordenar o usa las acciones de cada página.',
+      selectShortcuts: 'Selección rápida',
+      pageRange: 'Seleccionar por rango',
+      pageActions: 'Más acciones',
       selectOdd: 'Impares',
       selectEven: 'Pares',
       invertSelection: 'Invertir',
@@ -169,7 +203,7 @@
       generating: 'Generando PDF…',
       download: 'Descargar PDF',
       clear: 'Limpiar todo',
-      confirmClear: '¿Quieres quitar todos los archivos y cambios de la multiherramienta?',
+      confirmClear: '¿Quieres quitar todos los archivos y cambios del editor PDF?',
       confirmRemovePdf: '¿Quieres quitar “{name}” y todas sus páginas?',
       readyTitle: 'PDF listo',
       ready: 'Tu PDF se ha generado correctamente.',
@@ -179,7 +213,7 @@
       createError: 'No se pudo generar el PDF. Revisa que los archivos no estén protegidos.',
       previewTitle: 'Ver y Descargar PDF',
       closePreview: 'Cerrar vista previa',
-      outputName: 'facilpdf-multiherramienta.pdf',
+      outputName: 'facilpdf-editor.pdf',
       rotateLeft: 'Girar izquierda',
       rotateRight: 'Girar derecha',
       deletePage: 'Eliminar página',
@@ -192,6 +226,8 @@
       deselectPdfPages: 'Deseleccionar las páginas de este PDF',
       selectAll: 'Seleccionar todas',
       deselectAll: 'Deseleccionar todas',
+      selectAllShort: 'Todo',
+      deselectAllShort: 'Nada',
       enlargeThumb: 'Ampliar miniatura',
       enlargedTitle: 'Miniatura ampliada',
       closeEnlarged: 'Cerrar miniatura ampliada',
@@ -212,7 +248,6 @@
       privacyResult:
         'El archivo generado se mantiene en tu navegador y no se envía a servidores externos.',
       openPreview: 'Abrir en una pestaña',
-      totalSuffix: 'en total',
       interleave: 'Intercalar dos PDF',
       interleaveHelp:
         'Alterna las páginas de dos archivos: A1, B1, A2, B2… El resto conserva su orden.',
@@ -224,9 +259,8 @@
       interleaveInvalid: 'Elige dos PDF distintos con páginas disponibles.',
     },
     en: {
-      title: 'PDF multitool',
-      intro: 'Organize, select and edit pages with quick actions before creating your new PDF.',
-      eyebrow: 'Private and local',
+      title: 'PDF editor',
+      intro: 'Reorder pages and make edits before exporting.',
       dropTitle: 'Drag your PDFs here',
       addMoreTitle: 'Add more PDF files',
       dropActive: 'Drop to add to the editor',
@@ -240,10 +274,14 @@
       selected: 'selected',
       finalPages: 'pages',
       files: 'files',
-      options: 'Multitool options',
+      fileList: 'Uploaded files',
+      options: 'PDF editor options',
       output: 'Output PDF',
+      outputSettings: 'Export settings',
       outputAll: 'All visible pages',
       outputSelected: 'Marked pages only',
+      outputAllShort: 'All',
+      outputSelectedShort: 'Marked',
       outputHelpAll: 'Every page you have not removed will be exported.',
       outputHelpSelected: 'Only pages with the blue check mark will be exported.',
       outputFileName: 'File name',
@@ -267,8 +305,11 @@
         'bottom-right': 'Bottom right',
         'top-right': 'Top right',
       },
-      selection: 'Selection and actions',
-      selectionHelp: 'Marked pages are used when “Marked pages only” is selected.',
+      selection: 'Pages',
+      selectionHelp: 'Select, drag to reorder, or use the actions on each page.',
+      selectShortcuts: 'Quick selection',
+      pageRange: 'Select by range',
+      pageActions: 'More actions',
       selectOdd: 'Odd',
       selectEven: 'Even',
       invertSelection: 'Invert',
@@ -306,7 +347,7 @@
       generating: 'Generating PDF…',
       download: 'Download PDF',
       clear: 'Clear all',
-      confirmClear: 'Remove all files and edits from the multitool?',
+      confirmClear: 'Remove all files and edits from the PDF editor?',
       confirmRemovePdf: 'Remove “{name}” and all its pages?',
       readyTitle: 'PDF ready',
       ready: 'Your PDF has been generated successfully.',
@@ -316,7 +357,7 @@
       createError: 'The PDF could not be generated. Check that files are not protected.',
       previewTitle: 'View and download PDF',
       closePreview: 'Close preview',
-      outputName: 'facilpdf-multitool.pdf',
+      outputName: 'facilpdf-editor.pdf',
       rotateLeft: 'Rotate left',
       rotateRight: 'Rotate right',
       deletePage: 'Delete page',
@@ -329,6 +370,8 @@
       deselectPdfPages: 'Deselect this PDF’s pages',
       selectAll: 'Select all',
       deselectAll: 'Deselect all',
+      selectAllShort: 'All',
+      deselectAllShort: 'None',
       enlargeThumb: 'Enlarge thumbnail',
       enlargedTitle: 'Enlarged thumbnail',
       closeEnlarged: 'Close enlarged thumbnail',
@@ -349,7 +392,6 @@
       privacyResult:
         'The generated file stays in your browser and is not sent to external servers.',
       openPreview: 'Open in a tab',
-      totalSuffix: 'total',
       interleave: 'Interleave two PDFs',
       interleaveHelp:
         'Alternate pages from two files: A1, B1, A2, B2… Other files keep their order.',
@@ -362,6 +404,7 @@
     },
   } as const;
 
+  let extras: { title: string; author: string; subject: string; keywords: string; flatten: boolean; compress: string } = { title: '', author: '', subject: '', keywords: '', flatten: false, compress: 'none' };
   let sources: SourcePdf[] = [];
   let pages: PageItem[] = [];
   let history: HistoryEntry[] = [];
@@ -381,7 +424,7 @@
   let isPreviewOpen = false;
   let resultBytes: Uint8Array | null = null;
   let outputMode: OutputMode = 'selected';
-  let outputFileName = lang === 'en' ? 'facilpdf-multitool' : 'facilpdf-multiherramienta';
+  let outputFileName = lang === 'en' ? 'facilpdf-editor' : 'facilpdf-editor';
   let textMode: TextMode = 'none';
   let textValue = '';
   let textSize = 34;
@@ -400,6 +443,8 @@
   let dragOverPageId = '';
   let enlargedPage: PageItem | null = null;
   let enlargedZoom = 1;
+  let enlargedImageUrl = '';
+  let enlargedRenderToken = 0;
   let enlargedDialog: HTMLDivElement;
   let enlargedCloseButton: HTMLButtonElement;
   let enlargedTrigger: HTMLElement | null = null;
@@ -414,7 +459,6 @@
   $: selectedPages = visiblePages.filter((page) => page.selected);
   $: deletedPages = pages.filter((page) => !page.kept);
   $: exportPages = outputMode === 'selected' ? selectedPages : visiblePages;
-  $: totalPageItems = pages.length;
   $: sourceSelectionStats = buildSourceSelectionStats(sources, pages);
   $: interleaveSources = sources.filter(
     (source) => !source.error && (sourceSelectionStats.get(source.id)?.total ?? 0) > 0,
@@ -489,6 +533,45 @@
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     workspaceRegion?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  async function addImageFiles(files: File[]) {
+    try {
+      const imagePdf = await PDFDocument.create();
+      for (const file of files) {
+        if (!file.type.startsWith('image/')) throw new Error('Invalid image');
+        const bitmap = await createImageBitmap(file);
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = bitmap.width; canvas.height = bitmap.height;
+          const context = canvas.getContext('2d');
+          if (!context) throw new Error('Canvas unavailable');
+          context.drawImage(bitmap, 0, 0);
+          const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+          if (!blob) throw new Error('Image conversion failed');
+          const image = await imagePdf.embedPng(await blob.arrayBuffer());
+          const scale = Math.min(1, 14400 / Math.max(image.width, image.height));
+          const page = imagePdf.addPage([image.width * scale, image.height * scale]);
+          page.drawImage(image, { x: 0, y: 0, width: page.getWidth(), height: page.getHeight() });
+        } finally { bitmap.close(); }
+      }
+      const bytes = await imagePdf.save();
+      await addFiles([new File([new Uint8Array(bytes).buffer], lang === 'es' ? 'imagenes.pdf' : 'images.pdf', { type: 'application/pdf' })]);
+    } catch {
+      errorMessage = lang === 'es' ? 'No se pudieron añadir las imágenes. Prueba con archivos de imagen compatibles.' : 'Could not add images. Try supported image files.';
+    }
+  }
+
+  function applyExtraResult(bytes: Uint8Array) {
+    clearResult();
+    resultBytes = bytes;
+    previewUrl = createPdfObjectUrl(bytes);
+    statusMessage = t.ready;
+  }
+
+  function applyVisualResult(bytes: Uint8Array) {
+    applyExtraResult(bytes);
+    isPreviewOpen = true;
   }
 
   function handleInvalidFiles() {
@@ -617,6 +700,16 @@
 
   function pageDisplayName(page: PageItem) {
     return page.pageLabel || String(page.pageNumber);
+  }
+
+  function sourceLabel(sourceId: string) {
+    const index = sources.findIndex((source) => source.id === sourceId);
+    return `${lang === 'es' ? 'Archivo' : 'File'} ${index + 1}`;
+  }
+
+  function filenameParts(name: string) {
+    const dot = name.lastIndexOf('.');
+    return dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, ''];
   }
 
   async function renderPageThumb(pdfPage: any) {
@@ -1138,6 +1231,11 @@
             ignoreEncryption: false,
           });
           if (token !== generationToken) return;
+          if (extras.flatten) {
+            const form = sourcePdf.getForm();
+            if (form.hasXFA()) throw new Error('XFA forms cannot be flattened safely');
+            if (form.getFields().length) form.flatten();
+          }
           loadedSources.set(source.id, sourcePdf);
         }
 
@@ -1167,7 +1265,18 @@
         await yieldToBrowser();
       }
 
-      const generatedBytes = new Uint8Array(await outputPdf.save({ useObjectStreams: true }));
+      if (extras.title) outputPdf.setTitle(extras.title);
+      if (extras.author) outputPdf.setAuthor(extras.author);
+      if (extras.subject) outputPdf.setSubject(extras.subject);
+      if (extras.keywords) outputPdf.setKeywords(extras.keywords.split(',').map((word) => word.trim()).filter(Boolean));
+      let generatedBytes = new Uint8Array(await outputPdf.save({ useObjectStreams: true }));
+      if (extras.compress !== 'none') {
+        const { compressPdfInBrowser } = await import('../lib/pdf/compressPdf');
+        const file = new File([generatedBytes.slice().buffer], downloadName, { type: 'application/pdf' });
+        const compressed = await compressPdfInBrowser({ file, level: extras.compress as 'soft' | 'recommended' | 'maximum' });
+        if (compressed.wasReduced) generatedBytes = new Uint8Array(compressed.bytes);
+        else statusMessage = lang === 'es' ? 'La compresión no redujo el tamaño; se conserva el PDF sin comprimir.' : 'Compression did not reduce the size; the uncompressed PDF was kept.';
+      }
       if (token !== generationToken) return;
       const generatedUrl = createPdfObjectUrl(generatedBytes);
       if (token !== generationToken) {
@@ -1177,9 +1286,9 @@
       resultBytes = generatedBytes;
       previewUrl = generatedUrl;
       isPreviewOpen = true;
-      statusMessage = t.ready;
-    } catch {
-      if (token === generationToken) errorMessage = t.createError;
+      if (!statusMessage) statusMessage = t.ready;
+    } catch (error) {
+      if (token === generationToken) errorMessage = error instanceof Error && error.message.includes('XFA') ? (lang === 'es' ? 'No se pueden aplanar formularios XFA de forma segura. Desactiva el aplanado o utiliza otro archivo.' : 'XFA forms cannot be flattened safely. Disable flattening or use another file.') : t.createError;
     } finally {
       if (token === generationToken) isGenerating = false;
     }
@@ -1289,7 +1398,41 @@
 
   function enlargedThumbStyle(rotation: number) {
     const rotationScale = rotation === 90 || rotation === 270 ? 0.74 : 1;
-    return `transform: rotate(${rotation}deg) scale(${rotationScale * enlargedZoom});`;
+    return `transform: rotate(${rotation}deg) scale(${rotationScale});`;
+  }
+
+  async function renderEnlargedPage(item: PageItem) {
+    const token = ++enlargedRenderToken;
+    if (enlargedImageUrl) URL.revokeObjectURL(enlargedImageUrl);
+    enlargedImageUrl = '';
+    const source = sources.find((entry) => entry.id === item.sourceId);
+    if (!source) return;
+    let pdfDoc: any = null;
+    let pdfPage: any = null;
+    try {
+      const pdfJs = await loadPdfJs();
+      const data = new Uint8Array(await source.file.arrayBuffer());
+      if (token !== enlargedRenderToken) return;
+      pdfDoc = await pdfJs.getDocument({ data, useWorkerFetch: false, isEvalSupported: false, disableAutoFetch: true, disableStream: true }).promise;
+      if (token !== enlargedRenderToken) return;
+      pdfPage = await pdfDoc.getPage(item.pageNumber);
+      const original = pdfPage.getViewport({ scale: 1 });
+      const scale = Math.min(3, 2400 / Math.max(original.width, original.height), Math.sqrt(4000000 / (original.width * original.height)));
+      const viewport = pdfPage.getViewport({ scale });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.floor(viewport.width));
+      canvas.height = Math.max(1, Math.floor(viewport.height));
+      const context = canvas.getContext('2d', { alpha: false });
+      if (!context) throw new Error('No canvas context');
+      await pdfPage.render({ canvasContext: context, viewport }).promise;
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', 0.9));
+      if (blob && token === enlargedRenderToken) enlargedImageUrl = URL.createObjectURL(blob);
+    } catch {
+      // Keep the existing thumbnail visible if the larger preview cannot be rendered.
+    } finally {
+      pdfPage?.cleanup();
+      if (pdfDoc) await pdfDoc.destroy().catch(() => {});
+    }
   }
 
   async function openEnlarged(page: PageItem, trigger?: EventTarget | null) {
@@ -1300,6 +1443,7 @@
     }
     enlargedPage = page;
     enlargedZoom = 1;
+    void renderEnlargedPage(page);
     await tick();
     enlargedCloseButton?.focus();
   }
@@ -1309,6 +1453,7 @@
     if (!target) return;
     enlargedPage = target;
     enlargedZoom = 1;
+    void renderEnlargedPage(target);
   }
 
   function setEnlargedZoom(value: number) {
@@ -1319,6 +1464,9 @@
     if (!enlargedPage) return;
     enlargedPage = null;
     enlargedZoom = 1;
+    enlargedRenderToken += 1;
+    if (enlargedImageUrl) URL.revokeObjectURL(enlargedImageUrl);
+    enlargedImageUrl = '';
     if (typeof document !== 'undefined') {
       document.body.style.overflow = previousBodyOverflow;
     }
@@ -1466,29 +1614,10 @@
   bind:this={toolRoot}
   class="multi-tool"
   class:multi-tool--has-files={sources.length > 0}
-  aria-labelledby="multi-tool-title"
+  class:multi-tool--single-source={sources.length === 1}
+  aria-label={t.title}
   aria-busy={isGenerating}
 >
-  <header class="multi-tool__hero">
-    <div>
-      <span class="multi-tool__eyebrow">{t.eyebrow}</span>
-      <h2 id="multi-tool-title">{t.title}</h2>
-      <p>{t.intro}</p>
-    </div>
-
-    <div class="multi-tool__stats">
-      <strong>{visiblePages.length}</strong>
-      <span>{pageCountLabel(visiblePages.length)}</span>
-      <small
-        >{sources.length}
-        {fileCountLabel(sources.length)} · {totalPageItems}
-        {pageCountLabel(totalPageItems)}
-        {t.totalSuffix} · {selectedPages.length}
-        {selectedCountLabel(selectedPages.length)}</small
-      >
-    </div>
-  </header>
-
   <PdfDropzone
     {lang}
     multiple
@@ -1501,6 +1630,17 @@
     onInvalidFiles={handleInvalidFiles}
     onValidationErrors={handleValidationErrors}
   />
+
+  {#if sources.length === 0}
+    <label class="simple-field">
+      <span>{lang === 'es' ? 'O añade imágenes o fotos como páginas' : 'Or add images or photos as pages'}</span>
+      <input type="file" accept="image/*" multiple on:change={(event) => {
+        const input = event.currentTarget as HTMLInputElement;
+        if (input.files?.length) void addImageFiles(Array.from(input.files));
+        input.value = '';
+      }} />
+    </label>
+  {/if}
 
   {#if errorMessage}
     <p
@@ -1536,80 +1676,78 @@
         <header class="selection-toolbar">
           <div class="selection-toolbar__heading">
             <div>
-              <h3 id="selection-title">{t.selection}</h3>
-              <p>{t.selectionHelp}</p>
+              <h3 id="selection-title"><ListChecks size={18} strokeWidth={1.75} aria-hidden="true" />{t.selection}</h3>
+              <p aria-live="polite">{selectedPages.length} / {visiblePages.length} {lang === 'es' ? 'páginas seleccionadas' : 'pages selected'}</p>
             </div>
-            <strong
-              aria-live="polite"
-              aria-atomic="true"
-              aria-label={`${selectedPages.length} ${selectedCountLabel(selectedPages.length)}`}
-              >{selectedPages.length}/{visiblePages.length}</strong
-            >
           </div>
 
-          <div class="selection-toolbar__quick" role="group" aria-label={t.selection}>
-            <button type="button" on:click={() => selectAll(true)}>{t.selectAll}</button>
-            <button type="button" on:click={() => selectAll(false)}>{t.deselectAll}</button>
+          <div class="selection-toolbar__quick" role="group" aria-label={t.selectShortcuts}>
+            <button type="button" title={t.selectAll} aria-label={t.selectAll} on:click={() => selectAll(true)}><SquareCheck size={16} strokeWidth={1.75} aria-hidden="true" />{t.selectAllShort}</button>
+            <button type="button" title={t.deselectAll} aria-label={t.deselectAll} on:click={() => selectAll(false)}><Square size={16} strokeWidth={1.75} aria-hidden="true" />{t.deselectAllShort}</button>
             <button type="button" on:click={() => selectPattern('odd')}>{t.selectOdd}</button>
             <button type="button" on:click={() => selectPattern('even')}>{t.selectEven}</button>
-            <button type="button" on:click={() => selectPattern('invert')}
-              >{t.invertSelection}</button
-            >
+            <button type="button" on:click={() => selectPattern('invert')}>{t.invertSelection}</button>
           </div>
 
-          <form class="selection-toolbar__range" on:submit|preventDefault={applySelectionRange}>
-            <label for="multi-selection-range">
-              <span>{t.rangeLabel}</span>
-              <input
-                id="multi-selection-range"
-                type="text"
-                bind:value={selectionRange}
-                placeholder={t.rangePlaceholder}
-                aria-describedby="multi-selection-range-help"
-                aria-invalid={errorMessage === t.invalidRange}
-                aria-errormessage={errorMessage === t.invalidRange
-                  ? 'multi-selection-range-error'
-                  : undefined}
-                on:input={() => {
-                  if (errorMessage === t.invalidRange) errorMessage = '';
-                }}
-              />
-            </label>
-            <label class="selection-toolbar__range-mode">
-              <span>{t.rangeMode}</span>
-              <select bind:value={selectionRangeMode}>
-                {#each Object.entries(t.rangeModes) as [value, label] (value)}
-                  <option {value}>{label}</option>
-                {/each}
-              </select>
-            </label>
-            <button type="submit">{t.applyRange}</button>
-            <small id="multi-selection-range-help">{t.rangeHelp}</small>
-          </form>
+          <div class="selection-toolbar__more">
+          <details class="selection-disclosure">
+            <summary><ListFilter size={16} strokeWidth={1.75} aria-hidden="true" />{t.pageRange}</summary>
+            <form class="selection-toolbar__range" on:submit|preventDefault={applySelectionRange}>
+              <label for="multi-selection-range">
+                <span>{t.rangeLabel}</span>
+                <input
+                  id="multi-selection-range"
+                  type="text"
+                  bind:value={selectionRange}
+                  placeholder={t.rangePlaceholder}
+                  aria-describedby="multi-selection-range-help"
+                  aria-invalid={errorMessage === t.invalidRange}
+                  aria-errormessage={errorMessage === t.invalidRange
+                    ? 'multi-selection-range-error'
+                    : undefined}
+                  on:input={() => {
+                    if (errorMessage === t.invalidRange) errorMessage = '';
+                  }}
+                />
+              </label>
+              <label class="selection-toolbar__range-mode">
+                <span>{t.rangeMode}</span>
+                <select bind:value={selectionRangeMode}>
+                  {#each Object.entries(t.rangeModes) as [value, label] (value)}
+                    <option {value}>{label}</option>
+                  {/each}
+                </select>
+              </label>
+              <button type="submit"><ListFilter size={16} strokeWidth={1.75} aria-hidden="true" />{t.applyRange}</button>
+              <small id="multi-selection-range-help">{t.rangeHelp}</small>
+            </form>
+          </details>
 
-          <div class="selection-toolbar__bulk">
+          <details class="selection-disclosure">
+            <summary><CopyPlus size={16} strokeWidth={1.75} aria-hidden="true" />{t.pageActions}</summary>
+            <div class="selection-toolbar__bulk">
             <button type="button" on:click={() => rotateSelected(-90)}>
-              <span aria-hidden="true">↶</span>
+              <RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" />
               {t.rotateSelectedLeft}
             </button>
             <button type="button" on:click={() => rotateSelected(90)}>
-              <span aria-hidden="true">↷</span>
+              <RotateCw size={16} strokeWidth={1.75} aria-hidden="true" />
               {t.rotateSelectedRight}
             </button>
             <button type="button" on:click={duplicateSelectedPages}>
-              <span aria-hidden="true">⧉</span>
+              <CopyPlus size={16} strokeWidth={1.75} aria-hidden="true" />
               {t.duplicateSelected}
             </button>
             <button type="button" on:click={() => moveSelectedPages('start')}>
-              <span aria-hidden="true">⇤</span>
+              <ArrowUpToLine size={16} strokeWidth={1.75} aria-hidden="true" />
               {t.moveSelectedStart}
             </button>
             <button type="button" on:click={() => moveSelectedPages('end')}>
-              <span aria-hidden="true">⇥</span>
+              <ArrowDownToLine size={16} strokeWidth={1.75} aria-hidden="true" />
               {t.moveSelectedEnd}
             </button>
             <button type="button" on:click={reversePages}>
-              <span aria-hidden="true">⇄</span>
+              <ArrowLeftRight size={16} strokeWidth={1.75} aria-hidden="true" />
               {t.reversePages}
             </button>
             <button
@@ -1618,27 +1756,28 @@
               disabled={selectedPages.length === 0 || selectedPages.length === visiblePages.length}
               on:click={deleteSelectedPages}
             >
-              <span aria-hidden="true">×</span>
+              <Trash size={16} strokeWidth={1.75} aria-hidden="true" />
               {t.deleteSelected}
             </button>
-          </div>
-
-          <div class="selection-toolbar__history">
+            </div>
+            <div class="selection-toolbar__history">
             <button
               type="button"
               disabled={history.length === 0}
               title={history.length > 0 ? `${t.undo}: ${history.at(-1)?.action}` : t.nothingToUndo}
               on:click={undoLastChange}
             >
-              <span aria-hidden="true">↩</span>
+              <Undo2 size={16} strokeWidth={1.75} aria-hidden="true" />
               {t.undo}
             </button>
             {#if deletedPages.length > 0}
               <button type="button" on:click={restoreDeletedPages}>
-                <span aria-hidden="true">♻</span>
+                <ListRestart size={16} strokeWidth={1.75} aria-hidden="true" />
                 {t.restoreDeleted} ({deletedPages.length})
               </button>
             {/if}
+            </div>
+          </details>
           </div>
         </header>
 
@@ -1663,27 +1802,20 @@
                   type="button"
                   aria-label={`${t.toggleSelected}: ${t.page} ${pageDisplayName(item)} · ${item.fileName} · ${index + 1}/${visiblePages.length}`}
                   aria-pressed={item.selected}
+                  title={t.toggleSelected}
                   on:click={() => toggleSelected(item.id)}
                 >
-                  {item.selected ? '✓' : '+'}
-                </button>
-
-                <button
-                  class="multi-page__trash"
-                  type="button"
-                  aria-label={`${t.deletePage}: ${t.page} ${pageDisplayName(item)} · ${item.fileName} · ${index + 1}/${visiblePages.length}`}
-                  on:click={() => deletePage(item.id)}
-                >
-                  <span aria-hidden="true">×</span>
+                  {#if item.selected}<Check size={16} strokeWidth={1.75} aria-hidden="true" />{:else}<Plus size={16} strokeWidth={1.75} aria-hidden="true" />{/if}
                 </button>
 
                 <button
                   class="multi-page__zoom"
                   type="button"
                   aria-label={`${t.enlargeThumb}: ${t.page} ${pageDisplayName(item)} · ${item.fileName} · ${index + 1}/${visiblePages.length}`}
+                  title={t.enlargeThumb}
                   on:click={(event) => openEnlarged(item, event.currentTarget)}
                 >
-                  <span aria-hidden="true">⛶</span>
+                  <Maximize size={16} strokeWidth={1.75} aria-hidden="true" />
                 </button>
 
                 <div class="multi-page__thumb-frame" title={t.dragPage}>
@@ -1708,35 +1840,49 @@
                   <strong>{t.page} {pageDisplayName(item)}</strong>
                   <span>{item.rotation}°</span>
                 </div>
-                <small title={item.fileName}>{item.fileName}</small>
+                <div class="multi-page__source" title={item.fileName}>
+                  <span class="multi-page__source-label">{sourceLabel(item.sourceId)}</span>
+                  <small class="multi-page__filename"><span>{filenameParts(item.fileName)[0]}</span><span>{filenameParts(item.fileName)[1]}</span></small>
+                </div>
 
                 <div class="multi-page__actions">
                   <button
                     type="button"
                     disabled={index === 0}
+                    title={t.moveBefore}
                     on:click={() => movePage(item.id, -1)}
                     aria-label={`${t.moveBefore}: ${t.page} ${pageDisplayName(item)} · ${item.fileName} · ${index + 1}/${visiblePages.length}`}
-                    >←</button
+                    ><ChevronLeft size={16} strokeWidth={1.75} aria-hidden="true" /></button
                   >
                   <button
                     type="button"
                     on:click={() => rotatePage(item.id, -90)}
+                    title={t.rotateLeft}
                     aria-label={`${t.rotateLeft}: ${t.page} ${pageDisplayName(item)} · ${item.fileName} · ${index + 1}/${visiblePages.length}`}
-                    >↶</button
+                    ><RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" /></button
                   >
                   <button
                     type="button"
                     on:click={() => rotatePage(item.id, 90)}
+                    title={t.rotateRight}
                     aria-label={`${t.rotateRight}: ${t.page} ${pageDisplayName(item)} · ${item.fileName} · ${index + 1}/${visiblePages.length}`}
-                    >↷</button
+                    ><RotateCw size={16} strokeWidth={1.75} aria-hidden="true" /></button
                   >
                   <button
                     type="button"
                     disabled={index === visiblePages.length - 1}
+                    title={t.moveAfter}
                     on:click={() => movePage(item.id, 1)}
                     aria-label={`${t.moveAfter}: ${t.page} ${pageDisplayName(item)} · ${item.fileName} · ${index + 1}/${visiblePages.length}`}
-                    >→</button
+                    ><ChevronRight size={16} strokeWidth={1.75} aria-hidden="true" /></button
                   >
+                  <button
+                    class="multi-page__trash"
+                    type="button"
+                    aria-label={`${t.deletePage}: ${t.page} ${pageDisplayName(item)} · ${item.fileName} · ${index + 1}/${visiblePages.length}`}
+                    title={t.deletePage}
+                    on:click={() => deletePage(item.id)}
+                  ><Trash size={16} strokeWidth={1.75} aria-hidden="true" /></button>
                 </div>
               </article>
             {/each}
@@ -1746,23 +1892,26 @@
 
       <aside class="multi-tool__sidebar" aria-label={t.options}>
         <section class="side-card side-card--primary">
-          <h3>{t.output}</h3>
-          <strong>{exportPages.length}</strong>
-          <p>
-            {outputMode === 'selected' ? t.outputSelected : t.outputAll}
-          </p>
+          <h3><Files size={16} strokeWidth={1.75} aria-hidden="true" />{t.output}</h3>
+          <strong>{exportPages.length} <span class="output-page-label">{pageCountLabel(exportPages.length)}</span></strong>
         </section>
+        <div class="side-actions">
+          <button class="primary-action" type="button" disabled={!canGenerate} on:click={generatePdf}>
+            <Files size={16} strokeWidth={1.75} aria-hidden="true" />{isGenerating ? t.generating : t.generate}
+          </button>
+        </div>
 
-        <section class="side-card">
-          <h3>{t.files}</h3>
+        <details class="side-card">
+          <summary><FileText size={16} strokeWidth={1.75} aria-hidden="true" />{t.fileList} · {sources.length}</summary>
           <div class="file-chips">
             {#each sources as source}
               {@const selectionStats = sourceSelectionStats.get(source.id)}
               <div class="file-chip" class:has-error={Boolean(source.error)}>
-                <span class="file-chip__icon" aria-hidden="true">📄</span>
+                <span class="file-chip__icon" aria-hidden="true"><FileText size={18} strokeWidth={1.75} /></span>
                 <span class="file-chip__copy">
                   <strong title={source.file.name}>{source.file.name}</strong>
                   <small>
+                    {sourceLabel(source.id)} ·
                     {#if source.error}
                       {t.fileError}
                     {:else}
@@ -1784,7 +1933,7 @@
                     aria-label={`${selectionStats?.allSelected ? t.deselectPdfPages : t.selectPdfPages}: ${source.file.name}`}
                     title={`${selectionStats?.allSelected ? t.deselectPdfPages : t.selectPdfPages}: ${source.file.name}`}
                   >
-                    {selectionStats?.allSelected ? '✓' : '+'}
+                    {#if selectionStats?.allSelected}<Check size={16} strokeWidth={1.75} aria-hidden="true" />{:else}<Plus size={16} strokeWidth={1.75} aria-hidden="true" />{/if}
                   </button>
                 {/if}
                 <button
@@ -1794,12 +1943,12 @@
                   aria-label={`${t.removePdf}: ${source.file.name}`}
                   title={`${t.removePdf}: ${source.file.name}`}
                 >
-                  ×
+                  <X size={16} strokeWidth={1.75} aria-hidden="true" />
                 </button>
               </div>
             {/each}
           </div>
-        </section>
+        </details>
 
         {#if interleaveSources.length >= 2}
           <details class="side-card">
@@ -1835,14 +1984,14 @@
                 interleaveFirstId === interleaveSecondId}
               on:click={interleavePdfPages}
             >
-              <span aria-hidden="true">⇆</span>
+              <ArrowDownUp size={16} strokeWidth={1.75} aria-hidden="true" />
               {t.interleaveAction}
             </button>
           </details>
         {/if}
 
-        <section class="side-card">
-          <h3 id="multi-output-title">{t.output}</h3>
+        <details class="side-card">
+          <summary id="multi-output-title"><Files size={16} strokeWidth={1.75} aria-hidden="true" />{t.outputSettings}</summary>
           <div class="segmented-control" role="radiogroup" aria-labelledby="multi-output-title">
             <label>
               <input
@@ -1851,7 +2000,7 @@
                 value="all"
                 on:change={invalidateResult}
               />
-              <span>{t.outputAll}</span>
+              <span>{t.outputAllShort}</span>
             </label>
             <label>
               <input
@@ -1860,7 +2009,7 @@
                 value="selected"
                 on:change={invalidateResult}
               />
-              <span>{t.outputSelected}</span>
+              <span>{t.outputSelectedShort}</span>
             </label>
           </div>
           <p class="field-help" aria-live="polite">
@@ -1877,16 +2026,16 @@
             />
             <small>{t.outputFileHelp}</small>
           </label>
-        </section>
+        </details>
 
         <details class="side-card">
-          <summary>{t.addText}</summary>
+          <summary><FileText size={16} strokeWidth={1.75} aria-hidden="true" />{t.addText}</summary>
           <label class="simple-field">
             <span>{t.addText}</span>
             <select bind:value={textMode} on:change={invalidateResult}>
               <option value="none">{lang === 'es' ? 'No' : 'None'}</option>
-              <option value="all">{t.outputAll}</option>
-              <option value="selected">{t.outputSelected}</option>
+              <option value="all">{t.outputAllShort}</option>
+              <option value="selected">{t.outputSelectedShort}</option>
             </select>
           </label>
           {#if textMode !== 'none'}
@@ -1936,7 +2085,7 @@
         </details>
 
         <details class="side-card">
-          <summary>{t.pageNumbers}</summary>
+          <summary><ListChecks size={16} strokeWidth={1.75} aria-hidden="true" />{t.pageNumbers}</summary>
           <label class="toggle-field">
             <input type="checkbox" bind:checked={numberingEnabled} on:change={invalidateResult} />
             <span>{t.pageNumbers}</span>
@@ -1973,16 +2122,19 @@
           {/if}
         </details>
 
+        <VisualPdfEditor {lang} {resultBytes} onFiles={addFiles} onProcessed={applyVisualResult} />
+        <EditorExtras {lang} bind:settings={extras} {resultBytes} onImages={addImageFiles} onChange={invalidateResult} onProcessed={applyExtraResult} />
+
         <div class="side-actions">
           <button
             class="primary-action"
             type="button"
             disabled={!canGenerate}
             on:click={generatePdf}
-            ><span aria-hidden="true">⚡</span> {isGenerating ? t.generating : t.generate}</button
+            ><Files size={16} strokeWidth={1.75} aria-hidden="true" />{isGenerating ? t.generating : t.generate}</button
           >
           <button class="ghost-action" type="button" on:click={() => clearTool(true)}>
-            <span aria-hidden="true">🧹</span>
+            <Eraser size={16} strokeWidth={1.75} aria-hidden="true" />
             {t.clear}
           </button>
         </div>
@@ -2007,7 +2159,7 @@
       <div class="mobile-generate">
         <span><strong>{exportPages.length}</strong> {pageCountLabel(exportPages.length)}</span>
         <button type="button" disabled={!canGenerate} on:click={generatePdf}>
-          <span aria-hidden="true">⚡</span>
+          <Files size={16} strokeWidth={1.75} aria-hidden="true" />
           {isGenerating ? t.generating : t.generate}
         </button>
       </div>
@@ -2050,7 +2202,7 @@
           <button
             type="button"
             on:click={() => setEnlargedZoom(enlargedZoom - 0.25)}
-            aria-label={t.zoomOut}>−</button
+            aria-label={t.zoomOut}><ZoomOut size={16} strokeWidth={1.75} aria-hidden="true" /></button
           >
           <label>
             <span>Zoom · {Math.round(enlargedZoom * 100)}%</span>
@@ -2067,7 +2219,7 @@
           <button
             type="button"
             on:click={() => setEnlargedZoom(enlargedZoom + 0.25)}
-            aria-label={t.zoomIn}>+</button
+            aria-label={t.zoomIn}><ZoomIn size={16} strokeWidth={1.75} aria-hidden="true" /></button
           >
           <button type="button" on:click={() => setEnlargedZoom(1)} aria-label={t.resetZoom}
             >100%</button
@@ -2079,16 +2231,18 @@
           class="thumb-modal__close"
           type="button"
           on:click={() => closeEnlarged()}
-          aria-label={t.closeEnlarged}>×</button
+          aria-label={t.closeEnlarged}><X size={18} strokeWidth={1.75} aria-hidden="true" /></button
         >
       </header>
       <div class="thumb-modal__body">
-        {#if enlargedPage.thumbUrl}
-          <img
-            src={enlargedPage.thumbUrl}
-            alt={`${t.page} ${pageDisplayName(enlargedPage)} · ${enlargedPage.fileName}`}
-            style={enlargedThumbStyle(enlargedPage.rotation)}
-          />
+        {#if enlargedImageUrl || enlargedPage.thumbUrl}
+          <div class="thumb-modal__page" style={`width: ${enlargedZoom * 100}%; height: ${enlargedZoom * 100}%;`}>
+            <img
+              src={enlargedImageUrl || enlargedPage.thumbUrl}
+              alt={`${t.page} ${pageDisplayName(enlargedPage)} · ${enlargedPage.fileName}`}
+              style={enlargedThumbStyle(enlargedPage.rotation)}
+            />
+          </div>
         {:else}
           <p>{t.thumbNotReady}</p>
         {/if}
@@ -2100,7 +2254,7 @@
           aria-label={t.previousPage}
           on:click={() => navigateEnlarged(-1)}
         >
-          <span aria-hidden="true">←</span>
+          <ChevronLeft size={18} strokeWidth={1.75} aria-hidden="true" />
           <span class="thumb-modal__navigation-label">{t.previousPage}</span>
         </button>
         <strong>{Math.max(0, enlargedIndex + 1)} / {visiblePages.length}</strong>
@@ -2111,7 +2265,7 @@
           on:click={() => navigateEnlarged(1)}
         >
           <span class="thumb-modal__navigation-label">{t.nextPage}</span>
-          <span aria-hidden="true">→</span>
+          <ChevronRight size={18} strokeWidth={1.75} aria-hidden="true" />
         </button>
       </footer>
     </div>
@@ -2149,52 +2303,9 @@
     --color-secondary-filled: #6d28d9;
     --color-on-filled: #fff;
   }
-  .multi-tool__hero {
-    display: flex;
-    justify-content: space-between;
-    gap: 18px;
-    align-items: flex-start;
-  }
-  .multi-tool__hero h2 {
-    margin: 0 0 6px;
-    font-size: clamp(1.7rem, 3vw, 2.45rem);
-    letter-spacing: -0.045em;
-  }
-  .multi-tool__hero p,
   .multi-tool__empty {
     margin: 0;
     color: var(--color-text-muted, #475569);
-  }
-  .multi-tool__eyebrow {
-    display: inline-flex;
-    margin-bottom: 10px;
-    padding: 6px 10px;
-    border-radius: 999px;
-    background: var(--color-primary-soft, #dbeafe);
-    color: var(--color-primary, #2563eb);
-    font-size: 0.78rem;
-    font-weight: 900;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-  .multi-tool__stats {
-    display: grid;
-    min-width: 170px;
-    gap: 2px;
-    padding: 14px 16px;
-    border: 1px solid var(--color-border, #e2e8f0);
-    border-radius: 22px;
-    background: var(--color-surface, #fff);
-    text-align: right;
-  }
-  .multi-tool__stats strong {
-    font-size: 2rem;
-    line-height: 1;
-  }
-  .multi-tool__stats span,
-  .multi-tool__stats small {
-    color: var(--color-text-muted, #475569);
-    font-weight: 800;
   }
   .multi-tool__message,
   .multi-tool__empty {
@@ -2603,7 +2714,6 @@
     }
   }
   @media (max-width: 980px) {
-    .multi-tool__hero,
     .multi-tool__workspace {
       display: grid;
       grid-template-columns: 1fr;
@@ -2614,9 +2724,6 @@
       overflow: visible;
       padding-right: 0;
       scrollbar-gutter: auto;
-    }
-    .multi-tool__stats {
-      text-align: left;
     }
     .multi-tool__pages {
       grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
@@ -3088,14 +3195,28 @@
   }
 
   .thumb-modal__body {
+    display: flex;
     min-height: 0;
     padding: 12px;
     border-radius: 16px;
     background: var(--color-surface-soft, #f1f5f9);
   }
 
+  .thumb-modal__page {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    margin: auto;
+  }
+
   .thumb-modal__body img {
     transform-origin: center;
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
     transition: transform var(--transition-base, 180ms ease);
   }
 
@@ -3259,11 +3380,6 @@
       padding: 12px;
     }
 
-    .multi-tool__stats {
-      min-width: 0;
-      width: 100%;
-    }
-
     .selection-toolbar__range {
       grid-template-columns: 1fr;
     }
@@ -3368,5 +3484,133 @@
     .mobile-generate {
       backdrop-filter: none;
     }
+  }
+
+  /* Lucide controls and a quieter document workspace. */
+  .multi-tool {
+    --multi-filled-start: var(--color-primary, #b63f2e);
+    --multi-filled-end: var(--color-primary, #b63f2e);
+    --multi-on-filled: #fff;
+    --color-primary-filled: var(--color-primary, #b63f2e);
+    --color-primary-filled-hover: var(--color-primary-hover, #923223);
+    --color-secondary-filled: var(--color-text-muted, #5e5b55);
+    gap: 24px;
+    margin: 24px 0 40px;
+    padding: clamp(16px, 2.5vw, 24px);
+    border: 1px solid var(--color-border, #e4e1dc);
+    border-radius: 12px;
+    background: var(--color-surface, #fff);
+    box-shadow: none;
+  }
+
+  .multi-tool-modal-theme {
+    --color-primary-filled: var(--color-primary, #b63f2e);
+    --color-primary-filled-hover: var(--color-primary-hover, #923223);
+    --color-secondary-filled: var(--color-text-muted, #5e5b55);
+  }
+
+  .multi-tool__message, .multi-tool__empty { padding: 12px 14px; border: 1px solid var(--color-border, #e4e1dc); border-radius: 8px; background: var(--color-surface-soft, #f1f0ed); font-weight: 400; }
+  .multi-tool__workspace { grid-template-columns: minmax(0, 1fr) minmax(280px, 320px); gap: 20px; }
+  .multi-tool__sidebar { gap: 12px; padding-right: 0; }
+  .side-card, .selection-toolbar { gap: 12px; padding: 16px; border-color: var(--color-border, #e4e1dc); border-radius: 10px; background: var(--color-surface, #fff); box-shadow: none; }
+  .side-card h3, .side-card summary { display: flex; align-items: center; gap: 8px; color: var(--color-text, #252421); font-size: 0.9rem; font-weight: 500; letter-spacing: 0; text-transform: none; }
+  .side-card--primary { background: var(--color-surface-soft, #f1f0ed); color: var(--color-text, #252421); }
+  .side-card--primary h3, .side-card--primary p { color: var(--color-text-muted, #5e5b55); }
+  .side-card--primary strong { color: var(--color-primary, #b63f2e); font-size: 2rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .side-card summary { min-height: 28px; cursor: pointer; }
+  .multi-tool details > summary { list-style: none; }
+  .multi-tool details > summary::-webkit-details-marker { display: none; }
+  .multi-tool details > summary::after { width: 7px; height: 7px; margin-left: auto; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; content: ''; transform: rotate(45deg) translateY(-2px); }
+  .multi-tool details[open] > summary::after { transform: rotate(225deg) translate(-1px, -1px); }
+  .side-card[open] > summary { margin-bottom: 2px; }
+  .file-chip { gap: 8px; min-height: 52px; border-radius: 8px; background: var(--color-surface-soft, #f1f0ed); }
+  .file-chip__icon { width: 32px; height: 32px; border-radius: 6px; background: var(--color-primary-soft, #f4e4df); color: var(--color-primary, #b63f2e); }
+  .file-chip__copy small { font-weight: 400; }
+  .segmented-control { gap: 6px; }
+  .segmented-control label { padding: 10px 12px; border-radius: 8px; font-weight: 400; }
+  .segmented-control label:has(input:checked) { border-color: var(--color-primary, #b63f2e); background: var(--color-primary-soft, #f4e4df); color: var(--color-text, #252421); }
+  .selection-toolbar { gap: 14px; }
+  .selection-toolbar__heading { align-items: center; }
+  .selection-toolbar h3 { display: flex; align-items: center; gap: 8px; font-size: 1rem; font-weight: 500; letter-spacing: 0; }
+  .selection-toolbar h3 svg { color: var(--color-text-muted, #5e5b55); }
+  .selection-toolbar__heading > strong { min-height: 32px; padding: 6px 10px; border: 1px solid var(--color-border, #e4e1dc); border-radius: 6px; background: var(--color-surface-soft, #f1f0ed); color: var(--color-text, #252421); font-size: 0.8125rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+  .selection-toolbar__quick, .selection-toolbar__bulk, .selection-toolbar__history { gap: 6px; }
+  .selection-toolbar button, .selection-toolbar__range input, .selection-toolbar__range select { min-height: 40px; border-radius: 7px; background: var(--color-surface, #fff); font-weight: 400; }
+  .selection-toolbar button { display: inline-flex; gap: 7px; align-items: center; padding: 8px 10px; font-size: 0.8125rem; }
+  .selection-toolbar button:hover:not(:disabled), .side-card-action:hover:not(:disabled) { border-color: var(--color-border-strong, #d2cec7); background: var(--color-surface-soft, #f1f0ed); }
+  .selection-toolbar__bulk { padding-top: 12px; border-color: var(--color-border, #e4e1dc); }
+  .selection-disclosure { border-top: 1px solid var(--color-border, #e4e1dc); padding-top: 8px; }
+  .selection-toolbar__more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; }
+  .selection-toolbar__more > details[open] { grid-column: 1 / -1; }
+  .selection-toolbar__more .selection-disclosure { padding-top: 4px; }
+  .selection-disclosure > summary { display: flex; min-height: 36px; align-items: center; gap: 8px; cursor: pointer; color: var(--color-text-muted, #5e5b55); font-size: 0.8125rem; }
+  .selection-disclosure[open] > summary { margin-bottom: 8px; color: var(--color-text, #252421); }
+  .multi-tool--single-source .multi-page > small { display: none; }
+  .selection-toolbar__bulk button svg, .selection-toolbar__history button svg { color: var(--color-text-muted, #5e5b55); }
+  .selection-toolbar .danger-action { border-color: transparent; background: var(--color-danger-soft, #fee2e2); color: var(--color-danger, #dc2626); }
+  .selection-toolbar__history button { background: var(--color-surface-soft, #f1f0ed); color: var(--color-text, #252421); }
+  .selection-toolbar__range { gap: 8px; }
+  .selection-toolbar__range label { gap: 6px; font-size: 0.8125rem; font-weight: 400; }
+  .multi-tool__pages { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+  .multi-page { gap: 8px; padding: 8px; border: 1px solid var(--color-border, #e4e1dc); border-radius: 10px; background: var(--color-surface, #fff); box-shadow: none; transition: border-color 140ms ease, background-color 140ms ease; }
+  .multi-page:hover { transform: none; border-color: var(--color-border-strong, #d2cec7); box-shadow: none; }
+  .multi-page--selected { border: 2px solid var(--color-primary, #b63f2e); padding: 7px; background: var(--color-primary-soft, #f4e4df); box-shadow: none; }
+  .multi-page--over { border-color: var(--color-primary, #b63f2e); background: var(--color-surface-soft, #f1f0ed); transform: translateY(-2px); }
+  .multi-page__select, .multi-page__trash, .multi-page__zoom { display: grid; width: 36px; height: 36px; border-radius: 7px; box-shadow: 0 1px 2px rgb(37 34 29 / 0.08); }
+  .multi-page__select { background: var(--color-primary, #b63f2e); color: #fff; }
+  .multi-page__trash { background: var(--color-surface, #fff); color: var(--color-danger, #dc2626); }
+  .multi-page__zoom { top: 9px; bottom: auto; background: var(--color-surface, #fff); }
+  .multi-page__thumb-frame { min-height: 205px; border-radius: 7px; background: var(--color-surface-soft, #f1f0ed); }
+  .multi-page__thumb img { box-shadow: 0 1px 3px rgb(37 34 29 / 0.1); }
+  .multi-page__placeholder { min-height: 150px; border-radius: 4px; background: var(--color-surface, #fff); color: var(--color-text-muted, #5e5b55); font-size: 1.25rem; font-weight: 400; font-variant-numeric: tabular-nums; }
+  .multi-page__placeholder--loading { background: var(--color-surface-soft, #f1f0ed); animation: none; }
+  .multi-page__meta strong { font-size: 0.875rem; font-weight: 500; }
+  .multi-page__meta span { padding: 3px 6px; border-radius: 4px; background: var(--color-surface-soft, #f1f0ed); font-size: 0.75rem; font-weight: 400; font-variant-numeric: tabular-nums; }
+  .multi-page small { font-size: 0.75rem; }
+  .multi-page__source { display: grid; gap: 5px; min-width: 0; }
+  .multi-page__source-label { justify-self: start; padding: 3px 6px; border-radius: 4px; background: var(--color-surface, #fff); color: var(--color-text, #252421); font-size: .75rem; font-weight: 600; }
+  .multi-page__filename { display: flex !important; min-width: 0; }
+  .multi-page__filename span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .multi-page__filename span:last-child { flex: none; }
+  .multi-page__actions { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .multi-page__actions button { min-width: 0; min-height: 44px; border-radius: 6px; background: transparent; color: var(--color-text-muted, #5e5b55); }
+  .multi-page__actions .multi-page__trash { position: static; z-index: auto; width: 100%; height: auto; margin-left: 2px; background: var(--color-danger-soft, #f8e6e2); color: var(--color-danger, #a93625); box-shadow: none; }
+  .multi-page__actions button:hover:not(:disabled) { background: var(--color-surface-soft, #f1f0ed); color: var(--color-text, #252421); }
+  .multi-tool :global(svg) { flex: 0 0 auto; }
+  .file-chip > button { border-radius: 6px; font-size: 1rem; }
+  .file-chip > .file-chip__remove { background: transparent; }
+  .side-card-action { min-height: 40px; border-radius: 7px; background: var(--color-surface-soft, #f1f0ed); color: var(--color-text, #252421); font-size: 0.8125rem; font-weight: 500; }
+  .side-actions { gap: 8px; }
+  .side-actions button { min-height: 44px; border-radius: 7px; font-weight: 500; }
+  .side-actions .primary-action { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .side-card--primary .output-page-label { color: var(--color-text-muted, #5e5b55); font-size: .875rem; font-weight: 400; }
+  .multi-tool--has-files > :global(.pdf-dropzone-shell) :global(.pdf-dropzone--compact) { min-height: 64px; padding: 8px 14px; gap: 12px; }
+  .multi-tool--has-files > :global(.pdf-dropzone-shell) :global(.pdf-dropzone__icon-stack) { width: 38px; height: 38px; }
+  .multi-tool--has-files > :global(.pdf-dropzone-shell) :global(.pdf-dropzone__icon-card) { width: 29px; height: 34px; }
+  .multi-tool--has-files > :global(.pdf-dropzone-shell) :global(.pdf-dropzone__copy small) { display: none; }
+  .primary-action, .mobile-generate button { background: var(--color-primary, #b63f2e); color: #fff; box-shadow: none; }
+  .ghost-action { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--color-border, #e4e1dc) !important; background: var(--color-surface, #fff); color: var(--color-text, #252421); }
+  .thumb-modal { background: rgb(25 24 22 / 0.72); backdrop-filter: none; }
+  .thumb-modal__panel { gap: 16px; padding: 16px; border-color: var(--color-border, #e4e1dc); border-radius: 12px; box-shadow: 0 16px 40px rgb(0 0 0 / 0.24); }
+  .thumb-modal__panel header span { font-size: 0.8125rem; font-weight: 400; letter-spacing: 0; text-transform: none; }
+  .thumb-modal__panel p, .thumb-modal__body p { font-weight: 400; }
+  .thumb-modal__panel button, .thumb-modal__panel .thumb-modal__zoom-controls button { border-radius: 7px; font-size: 0.875rem; font-weight: 400; }
+  .thumb-modal__navigation button { display: inline-flex; gap: 8px; align-items: center; }
+  .mobile-generate { border-color: var(--color-border, #e4e1dc); border-radius: 10px; background: var(--color-surface, #fff); box-shadow: 0 8px 24px rgb(37 34 29 / 0.12); backdrop-filter: none; }
+  .mobile-generate button { display: inline-flex; gap: 8px; align-items: center; border-radius: 7px; font-weight: 500; }
+  .multi-tool :is(button, input, select, summary):focus-visible, .thumb-modal :is(button, input):focus-visible { outline: 3px solid var(--color-primary-soft, #f4e4df); outline-offset: 2px; }
+
+  @media (max-width: 980px) {
+    .multi-tool__workspace { grid-template-columns: 1fr; }
+    .multi-tool__sidebar { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: none; overflow: visible; }
+    .side-card--primary, .side-card--primary + .side-actions { grid-column: 1 / -1; }
+  }
+  @media (max-width: 680px) {
+    .multi-tool { gap: 18px; margin-block: 16px 32px; }
+    .multi-tool__sidebar { grid-template-columns: 1fr; }
+    .multi-page__thumb-frame { min-height: 165px; }
+  }
+  @media (max-width: 420px) {
+    .multi-tool { padding: 12px; }
   }
 </style>

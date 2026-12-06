@@ -28,6 +28,7 @@ interface Props {
   steps?: readonly StepItem[];
   infoBlocks?: readonly InfoBlock[];
   footer?: string;
+  redirectToMultitool?: boolean;
 }
 
 const {
@@ -43,6 +44,7 @@ const {
   steps = [],
   infoBlocks = [],
   footer = '',
+  redirectToMultitool = false,
 } = Astro.props;
 
 const tool = toolId ? getToolById(toolId) : undefined;
@@ -61,6 +63,7 @@ const labels = {
     home: 'Inicio',
     tools: 'Herramientas PDF',
     useTool: 'Usar herramienta',
+    goToTool: 'Ir a la herramienta',
     how: 'Cómo usar la herramienta',
     trust: 'Privado, rápido y sin instalación',
     trustText:
@@ -72,6 +75,7 @@ const labels = {
     home: 'Home',
     tools: 'PDF tools',
     useTool: 'Use tool',
+    goToTool: 'Go to tool',
     how: 'How to use this tool',
     trust: 'Private, fast and no installation',
     trustText:
@@ -83,12 +87,13 @@ const labels = {
 
 const pageLabels = labels[lang];
 const currentUrl = new URL(getLocalizedPath(lang, path), Astro.site).toString();
+const multitoolUrl = getLocalizedPath(lang, 'multiherramienta-pdf');
 const homeUrl = new URL(getLocalizedPath(lang), Astro.site).toString();
 const categoryUrl = toolCategory
   ? new URL(getLocalizedPath(lang, `categoria/${toolCategory.id}`), Astro.site).toString()
   : homeUrl;
 const pageStructuredData: Record<string, unknown>[] = [
-  tool?.status === 'guide'
+  tool?.status === 'guide' || redirectToMultitool
     ? {
         '@context': 'https://schema.org',
         '@type': 'WebPage',
@@ -176,7 +181,43 @@ const faq =
               'For sensitive documents, use a trusted desktop application and keep a copy of the original file.',
           },
         ]
-    : lang === 'es'
+    : redirectToMultitool
+      ? lang === 'es'
+        ? [
+            {
+              question: '¿Dónde puedo realizar esta operación?',
+              answer:
+                'Pulsa «Ir a la herramienta» para abrir el Editor PDF. Allí puedes trabajar con uno o varios documentos desde el mismo editor.',
+            },
+            {
+              question: '¿Qué puedo hacer en el Editor PDF?',
+              answer:
+                'Puedes unir documentos, ordenar, girar, duplicar o eliminar páginas, extraer páginas seleccionadas y añadir texto o numeración.',
+            },
+            {
+              question: '¿Se suben mis archivos a un servidor?',
+              answer:
+                'No. El editor PDF procesa los PDF localmente en el navegador y no los envía a FácilPDF.',
+            },
+          ]
+        : [
+            {
+              question: 'Where can I use this tool?',
+              answer:
+                'Select “Go to tool” to open the PDF editor, where you can work with one or more documents in the same editor.',
+            },
+            {
+              question: 'What can I do in the PDF editor?',
+              answer:
+                'Merge documents, reorder, rotate, duplicate or delete pages, extract selected pages, and add text or page numbers.',
+            },
+            {
+              question: 'Are my files uploaded to a server?',
+              answer:
+                'No. The PDF editor processes PDFs locally in your browser and does not send them to FácilPDF.',
+            },
+          ]
+      : lang === 'es'
       ? [
           {
             question: '¿Mis archivos se suben a un servidor?',
@@ -230,7 +271,7 @@ pageStructuredData.push({
   path={path}
   structuredData={pageStructuredData}
 >
-  <article class="tool-page">
+  <article class:list={['tool-page', toolId === 'pdf-multitool' && 'tool-page--multitool']}>
     <nav class="tool-page__breadcrumbs" aria-label="Breadcrumb">
       <a href={getLocalizedPath(lang)}>{pageLabels.home}</a>
       <span aria-hidden="true">/</span>
@@ -252,6 +293,11 @@ pageStructuredData.push({
         <span class="tool-page__badge">{badge}</span>
         <h1>{h1}</h1>
         <p>{lead}</p>
+        {redirectToMultitool && (
+          <a class="tool-page__multitool-link" href={multitoolUrl}>
+            {pageLabels.goToTool}
+          </a>
+        )}
       </div>
       <div class="tool-page__hero-visual" aria-hidden="true">
         <ToolIcon name={tool?.id ?? categoryId ?? 'pdf'} size="lg" />
@@ -260,10 +306,12 @@ pageStructuredData.push({
       </div>
     </header>
 
-    <section class="tool-page__app" aria-labelledby="tool-page-app-title">
-      <h2 id="tool-page-app-title" class="sr-only">{pageLabels.useTool}</h2>
-      <slot />
-    </section>
+    {!redirectToMultitool && (
+      <section class="tool-page__app" aria-labelledby="tool-page-app-title">
+        <h2 id="tool-page-app-title" class="sr-only">{pageLabels.useTool}</h2>
+        <slot />
+      </section>
+    )}
 
     {
       steps.length > 0 && (
@@ -272,7 +320,6 @@ pageStructuredData.push({
           aria-labelledby="tool-page-steps-title"
         >
           <div class="tool-page__section-head">
-            <span aria-hidden="true">⚙️</span>
             <h2 id="tool-page-steps-title">{pageLabels.how}</h2>
           </div>
           <ol class="tool-page__steps">
@@ -292,7 +339,6 @@ pageStructuredData.push({
       aria-labelledby="tool-page-trust-title"
     >
       <div class="tool-page__section-head">
-        <span aria-hidden="true">🔒</span>
         <h2 id="tool-page-trust-title">{pageLabels.trust}</h2>
       </div>
       <p>{pageLabels.trustText}</p>
@@ -346,7 +392,6 @@ pageStructuredData.push({
           aria-labelledby="tool-page-related-title"
         >
           <div class="tool-page__section-head">
-            <span aria-hidden="true">🧰</span>
             <h2 id="tool-page-related-title">{pageLabels.related}</h2>
           </div>
           <div class="tool-page__related-grid">
@@ -413,6 +458,30 @@ pageStructuredData.push({
   .tool-page__hero-copy {
     display: grid;
     gap: 0.9rem;
+  }
+  .tool-page__multitool-link {
+    display: inline-flex;
+    width: fit-content;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    margin-top: 0.25rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-primary, #2563eb);
+    border-radius: var(--radius-lg, 1rem);
+    background: var(--color-primary, #2563eb);
+    color: var(--color-bg, #fff);
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+  }
+  .tool-page__multitool-link:hover {
+    border-color: var(--color-primary-hover, #1d4ed8);
+    background: var(--color-primary-hover, #1d4ed8);
+  }
+  .tool-page__multitool-link:focus-visible {
+    outline: 3px solid var(--color-primary-soft, #dbeafe);
+    outline-offset: 3px;
   }
   .tool-page__badge {
     width: fit-content;

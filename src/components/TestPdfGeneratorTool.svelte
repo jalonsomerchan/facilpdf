@@ -490,11 +490,11 @@
         <div><dt>{t.includesImages}</dt><dd>{includesImages ? `${imagePagesSet.size} ${t.pages}` : t.noImages}</dd></div>
         <div><dt>{t.estimatedSize}</dt><dd>~{estimatedSizeKb} KB</dd></div>
       </dl>
-      {#if isHeavy}<p class="test-pdf__warning">⚠️ {t.warningHeavy}</p>{/if}
+      {#if isHeavy}<p class="test-pdf__warning">Advertencia: {t.warningHeavy}</p>{/if}
       {#if validationError}<p class="test-pdf__error" role="alert">{validationError}</p>{/if}
       {#if errorMessage}<p class="test-pdf__error" role="alert">{errorMessage}</p>{/if}
       {#if statusMessage}<p class="test-pdf__success" role="status">{statusMessage}</p>{/if}
-      <p class="test-pdf__privacy">🔒 {t.privacy}</p>
+      <p class="test-pdf__privacy">{t.privacy}</p>
     </div>
     <div class="test-pdf__actions">
       <button type="button" class="test-pdf__primary" disabled={isGenerating || Boolean(validationError)} on:click={generatePdf}>{isGenerating ? t.generating : t.generate}</button>

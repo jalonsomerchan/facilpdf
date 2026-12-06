@@ -37,8 +37,9 @@
   $: privacyHref = `/${currentLang}/privacidad`;
   $: privacyText =
     currentLang === 'en'
-      ? 'Files are processed in this browser. View privacy'
-      : 'Tus archivos se procesan en este navegador. Ver privacidad';
+      ? 'Files are processed in this browser.'
+      : 'Tus archivos se procesan en este navegador.';
+  $: privacyLinkText = currentLang === 'en' ? 'View privacy' : 'Ver privacidad';
 
   onMount(() => {
     let cancelled = false;
@@ -142,8 +143,6 @@
     on:dragover={handleDragOver}
     on:dragleave={handleDragLeave}
   >
-    <span class="pdf-dropzone__glow" aria-hidden="true"></span>
-    <span class="pdf-dropzone__grid" aria-hidden="true"></span>
     <span class="pdf-dropzone__icon-stack" aria-hidden="true">
       <span class="pdf-dropzone__icon-card pdf-dropzone__icon-card--back">PDF</span>
       <span class="pdf-dropzone__icon-card pdf-dropzone__icon-card--front">+</span>
@@ -157,8 +156,7 @@
 
   {#if showPrivacyLink}
     <p class="pdf-dropzone__privacy">
-      <span aria-hidden="true">🔒</span>
-      <a href={privacyHref}>{privacyText}</a>
+      {privacyText} <a href={privacyHref}>{privacyLinkText}</a>
     </p>
   {/if}
 </div>
@@ -232,6 +230,7 @@
     grid-template-columns: auto minmax(0, 1fr);
     min-height: 116px;
     padding: 18px 22px;
+    place-items: center start;
     text-align: left;
   }
 
@@ -352,13 +351,15 @@
     margin: 0;
     color: #64748b;
     font-size: 0.9rem;
-    font-weight: 800;
+    font-weight: 500;
     text-align: center;
   }
 
   .pdf-dropzone__privacy a {
-    color: #b91c1c;
-    text-decoration: none;
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
   }
 
   .pdf-dropzone__privacy a:hover,
@@ -405,7 +406,7 @@
   }
 
   :global([data-theme='dark']) .pdf-dropzone__privacy a {
-    color: var(--color-primary);
+    color: inherit;
   }
 
   @keyframes pdf-dropzone-float {
@@ -455,5 +456,59 @@
       max-width: 100%;
       white-space: normal;
     }
+  }
+
+  /* The upload target is the product moment: a clear paper surface with quiet feedback. */
+  .pdf-dropzone {
+    min-height: 232px;
+    gap: 20px;
+    padding: clamp(24px, 5vw, 40px);
+    border: 1px dashed var(--color-border-strong, #d2cec7);
+    border-radius: 12px;
+    background: var(--color-surface, #fff);
+    color: var(--color-text, #252421);
+    box-shadow: none;
+    transition: border-color 160ms ease, background-color 160ms ease;
+  }
+
+  .pdf-dropzone--compact {
+    place-items: center start;
+    text-align: left;
+  }
+
+  .pdf-dropzone:hover,
+  .pdf-dropzone:focus-visible,
+  .pdf-dropzone--active {
+    border-color: var(--color-primary, #b63f2e);
+    background: var(--color-primary-soft, #f4e4df);
+    box-shadow: none;
+    outline: none;
+    transform: none;
+  }
+
+  .pdf-dropzone--active { border-style: solid; }
+  .pdf-dropzone:focus-visible { outline: 3px solid var(--color-primary-soft, #f4e4df); outline-offset: 2px; }
+  .pdf-dropzone__glow, .pdf-dropzone__grid { display: none; }
+  .pdf-dropzone__icon-stack { animation: none; }
+  .pdf-dropzone__icon-card { border-radius: 6px; box-shadow: none; }
+  .pdf-dropzone__icon-card--back { background: var(--color-surface-soft, #f1f0ed); }
+  .pdf-dropzone__icon-card--front { background: var(--color-primary, #b63f2e); }
+  .pdf-dropzone__privacy { color: var(--color-text-muted, #5e5b55); }
+  :global([data-theme='dark']) .pdf-dropzone {
+    border-color: var(--color-border-strong);
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+  :global([data-theme='dark']) .pdf-dropzone:hover,
+  :global([data-theme='dark']) .pdf-dropzone:focus-visible,
+  :global([data-theme='dark']) .pdf-dropzone--active {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+  }
+  :global([data-theme='dark']) .pdf-dropzone__icon-card--back { background: var(--color-surface-soft); }
+  :global([data-theme='dark']) .pdf-dropzone__icon-card--front { background: var(--color-primary); color: #221a17; }
+  @media (max-width: 720px) {
+    .pdf-dropzone:not(.pdf-dropzone--compact) { min-height: 220px; }
+    .pdf-dropzone--compact { min-height: 108px; padding: 16px; }
   }
 </style>

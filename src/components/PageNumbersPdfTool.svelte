@@ -202,7 +202,6 @@
       <h2 id="page-number-title">{t.title}</h2>
       <p>{t.intro}</p>
     </div>
-    <strong aria-hidden="true">🔢</strong>
   </header>
 
   <PdfDropzone title={t.drop} activeTitle={t.active} subtitle={t.subtitle} help={t.help} onFiles={addFiles} onInvalidFiles={handleInvalidFiles} />

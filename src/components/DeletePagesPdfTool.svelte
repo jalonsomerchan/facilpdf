@@ -441,6 +441,7 @@
               rotation={0}
               selectLabel={t.rangeLabel}
               showRotate={false}
+              removeAction="delete-selection"
               removeLabel="Conservar"
               restoreLabel="Eliminar"
               onToggle={() => togglePageDelete(page)}

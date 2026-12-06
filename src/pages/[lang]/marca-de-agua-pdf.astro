@@ -1,5 +1,4 @@
 ---
-import WatermarkPdfTool from '../../components/WatermarkPdfTool.svelte';
 import ToolPageLayout from '../../layouts/ToolPageLayout.astro';
 import { getLocalizedPath, isLang, type Lang } from '../../i18n/utils';
 import { locales } from '../../i18n/ui';
@@ -18,35 +17,35 @@ const currentLang = lang as Lang;
 const copy = {
   es: {
     title: 'Añadir marca de agua a PDF online gratis y privado',
-    description: 'Añade una marca de agua de texto a todas o algunas páginas de un PDF desde el navegador, sin subir archivos a servidores.',
+    description: 'Añade texto o una marca de agua a todas las páginas o a una selección de tu PDF desde el editor PDF, sin subirlo.',
     badge: '100% privado · Sin subidas · En tu navegador',
     h1: 'Añadir marca de agua a PDF',
-    lead: 'Carga un PDF, escribe el texto de la marca de agua, ajusta tamaño, opacidad, rotación, posición y páginas afectadas, y descarga una copia nueva.',
+    lead: 'El Editor PDF permite añadir texto visible como marca de agua, elegir las páginas, ajustar el tamaño y la opacidad, y descargar una copia nueva.',
     steps: [
-      { text: 'Selecciona un archivo PDF desde tu dispositivo.' },
-      { text: 'Configura el texto, tamaño, opacidad, rotación, posición y rango de páginas.' },
-      { text: 'Genera la vista previa y descarga el PDF con la marca de agua aplicada.' },
+      { text: 'Pulsa «Ir a la herramienta» para abrir el Editor PDF.' },
+      { text: 'Carga el PDF, escribe el texto y marca todas las páginas o solo algunas.' },
+      { text: 'Elige la posición, el tamaño y la opacidad; después revisa y descarga la copia.' },
     ],
     infoBlocks: [
-      { title: 'Marca de agua PDF sin subir archivos', text: 'La edición se realiza en el navegador con pdf-lib. El documento original no se modifica ni se envía a ningún servidor.' },
-      { title: 'Control visual completo', text: 'Puedes ajustar tamaño, opacidad, rotación, posición y páginas afectadas para adaptar la marca de agua al documento.' },
+      { title: 'Añadir texto a un PDF online', text: 'El editor PDF procesa el documento localmente en el navegador y conserva intacto el PDF original.' },
+      { title: 'Marca de agua en todas las páginas o en una selección', text: 'Añade un sello o texto visible, elige su ubicación y personaliza el tamaño y la opacidad antes de exportar.' },
     ],
     footer: 'Tus archivos se procesan localmente en tu navegador.',
   },
   en: {
     title: 'Add watermark to PDF online for free and privately',
-    description: 'Add a text watermark to all or selected PDF pages from the browser, without uploading files to servers.',
+    description: 'Add text or a watermark to every page or a selection in your PDF with the PDF editor, without uploading the file.',
     badge: '100% private · No uploads · In your browser',
     h1: 'Add watermark to PDF',
-    lead: 'Load a PDF, type the watermark text, adjust size, opacity, rotation, position and affected pages, then download a new copy.',
+    lead: 'The PDF editor lets you add visible text as a watermark, choose which pages to edit, adjust size and opacity, and download a new copy.',
     steps: [
-      { text: 'Select a PDF file from your device.' },
-      { text: 'Configure text, size, opacity, rotation, position and page range.' },
-      { text: 'Generate the preview and download the PDF with the watermark applied.' },
+      { text: 'Select “Go to tool” to open the PDF editor.' },
+      { text: 'Load the PDF, enter the text and mark all pages or only selected ones.' },
+      { text: 'Choose position, size and opacity, then review and download the copy.' },
     ],
     infoBlocks: [
-      { title: 'Watermark PDF without uploads', text: 'The edit is performed in the browser with pdf-lib. The original document is not changed and is never sent to a server.' },
-      { title: 'Full visual control', text: 'You can adjust size, opacity, rotation, position and affected pages to adapt the watermark to the document.' },
+      { title: 'Add text to a PDF online', text: 'The PDF editor processes the document locally in your browser and leaves the original PDF intact.' },
+      { title: 'Watermark all pages or a selection', text: 'Add a stamp or visible text, choose its position and adjust size and opacity before exporting.' },
     ],
     footer: 'Your files are processed locally in your browser.',
   },
@@ -61,6 +60,7 @@ const pageCopy = copy[currentLang];
   description={pageCopy.description}
   path="marca-de-agua-pdf"
   toolId="watermark-pdf"
+  redirectToMultitool={true}
   badge={pageCopy.badge}
   h1={pageCopy.h1}
   lead={pageCopy.lead}
@@ -68,5 +68,4 @@ const pageCopy = copy[currentLang];
   infoBlocks={pageCopy.infoBlocks}
   footer={pageCopy.footer}
 >
-  <WatermarkPdfTool client:load lang={currentLang} />
 </ToolPageLayout>

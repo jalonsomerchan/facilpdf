@@ -146,7 +146,6 @@
       <h2 id="flatten-tool-title">{t.title}</h2>
       <p>{t.intro}</p>
     </div>
-    <strong aria-hidden="true">📌</strong>
   </header>
   <p class="flatten-tool__warning" role="note">{t.warning}</p>
   <PdfDropzone
@@ -170,7 +169,7 @@
       <section aria-labelledby="flatten-summary-title">
         <h3 id="flatten-summary-title">{fieldCount} {t.fields}</h3>
         {#if !canFlatten}<p class="flatten-tool__empty" role="status">{t.none}</p>{/if}
-        <p>🔒 {t.local}</p>
+        <p>{t.local}</p>
         <div>
           <button class="primary" type="button" disabled={!canFlatten} on:click={flatten}
             >{isProcessing ? t.flattening : t.flatten}</button

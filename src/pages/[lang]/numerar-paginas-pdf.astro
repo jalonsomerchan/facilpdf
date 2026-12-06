@@ -1,6 +1,5 @@
 ---
 import ToolPageLayout from '../../layouts/ToolPageLayout.astro';
-import PageNumbersPdfTool from '../../components/PageNumbersPdfTool.svelte';
 import { getLocalizedPath, isLang, type Lang } from '../../i18n/utils';
 import { locales } from '../../i18n/ui';
 
@@ -17,35 +16,35 @@ if (!isLang(lang)) {
 const copy = {
   es: {
     title: 'Numerar páginas PDF online gratis y privado',
-    description: 'Añade números de página a un PDF desde el navegador, con formato, posición, tamaño y margen configurables.',
+    description: 'Numera todas las páginas o una selección de tu PDF, personaliza el formato y crea una copia desde el Editor PDF.',
     badge: '100% privado · Sin subidas · En tu navegador',
     h1: 'Numerar páginas PDF',
-    lead: 'Carga un PDF, elige el formato de numeración, posición, tamaño, margen y página inicial, y descarga una copia nueva con números visibles.',
+    lead: 'El Editor PDF añade números a todas las páginas o a las seleccionadas. Personaliza el formato, la posición y el tamaño y descarga una copia nueva.',
     steps: [
-      { text: 'Selecciona un archivo PDF desde tu dispositivo.' },
-      { text: 'Configura el texto, posición, tamaño, margen y la página donde empieza la numeración.' },
-      { text: 'Genera la vista previa y descarga el PDF numerado.' },
+      { text: 'Pulsa «Ir a la herramienta» para abrir el editor PDF.' },
+      { text: 'Carga el documento y elige todas las páginas o solo las que quieras numerar.' },
+      { text: 'Define el formato, la posición y el tamaño; revisa y descarga el resultado.' },
     ],
     infoBlocks: [
-      { title: 'Numeración local y privada', text: 'La numeración se añade en el navegador con pdf-lib. El documento original no se modifica ni se envía a ningún servidor.' },
-      { title: 'Formato flexible', text: 'Puedes usar marcadores como {n} y {total}, elegir posición, margen y tamaño para adaptar la numeración al documento.' },
+      { title: 'Numerar páginas PDF online', text: 'El editor PDF procesa la numeración localmente en el navegador y no modifica el original.' },
+      { title: 'Formato personalizable', text: 'Usa {n} para el número de página y {total} para el total; elige una posición y ajusta el tamaño del texto.' },
     ],
     footer: 'Tus archivos se procesan localmente en tu navegador.',
   },
   en: {
     title: 'Add page numbers to PDF online for free and privately',
-    description: 'Add page numbers to a PDF from the browser with configurable format, position, size and margin.',
+    description: 'Number every page or a selection in your PDF, customize the format and create a copy with the PDF editor.',
     badge: '100% private · No uploads · In your browser',
     h1: 'Add page numbers to PDF',
-    lead: 'Load a PDF, choose the numbering format, position, size, margin and start page, then download a new copy with visible page numbers.',
+    lead: 'The PDF editor adds numbers to every page or selected pages. Customize the format, position and size, then download a new copy.',
     steps: [
-      { text: 'Select a PDF file from your device.' },
-      { text: 'Configure the text, position, size, margin and the page where numbering starts.' },
-      { text: 'Generate the preview and download the numbered PDF.' },
+      { text: 'Select “Go to tool” to open the PDF editor.' },
+      { text: 'Load the document and choose every page or only the pages to number.' },
+      { text: 'Set the format, position and size, then review and download the result.' },
     ],
     infoBlocks: [
-      { title: 'Local and private numbering', text: 'Page numbers are added in the browser with pdf-lib. The original document is not changed and is never sent to a server.' },
-      { title: 'Flexible format', text: 'You can use markers such as {n} and {total}, choose position, margin and size to adapt numbering to the document.' },
+      { title: 'Number PDF pages online', text: 'The PDF editor applies numbering locally in your browser and does not change the original.' },
+      { title: 'Customizable page number format', text: 'Use {n} for the page number and {total} for the document total; choose a position and adjust text size.' },
     ],
     footer: 'Your files are processed locally in your browser.',
   },
@@ -60,6 +59,7 @@ const pageCopy = copy[lang as Lang];
   description={pageCopy.description}
   path="numerar-paginas-pdf"
   toolId="page-numbers"
+  redirectToMultitool={true}
   badge={pageCopy.badge}
   h1={pageCopy.h1}
   lead={pageCopy.lead}
@@ -67,5 +67,4 @@ const pageCopy = copy[lang as Lang];
   infoBlocks={pageCopy.infoBlocks}
   footer={pageCopy.footer}
 >
-  <PageNumbersPdfTool client:load lang={lang} />
 </ToolPageLayout>
