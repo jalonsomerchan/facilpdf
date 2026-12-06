@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'facilpdf-static-v2';
+const CACHE_VERSION = 'facilpdf-static-v4';
 const APP_SHELL = [
   '/',
   '/es',
@@ -6,7 +6,12 @@ const APP_SHELL = [
   '/offline.html',
   '/manifest.webmanifest',
   '/favicon.svg',
+  '/favicon.ico',
+  '/favicon-32.png',
   '/pwa-icon.svg',
+  '/pwa-icon-192.png',
+  '/pwa-icon-512.png',
+  '/apple-touch-icon.png',
 ];
 
 const USER_FILE_METHODS = new Set(['POST', 'PUT', 'PATCH']);
@@ -49,7 +54,9 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(() =>
-          caches.match(request).then((cached) => cached || caches.match('/offline.html')),
+          caches
+            .match(request, { ignoreSearch: true })
+            .then((cached) => cached || caches.match('/offline.html')),
         ),
     );
     return;

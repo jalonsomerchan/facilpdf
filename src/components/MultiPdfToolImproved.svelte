@@ -231,6 +231,17 @@
       enlargeThumb: 'Ampliar miniatura',
       enlargedTitle: 'Miniatura ampliada',
       closeEnlarged: 'Cerrar miniatura ampliada',
+      editMove: 'Mover página',
+      editText: 'Añadir texto',
+      editImage: 'Añadir imagen',
+      editTextLabel: 'Texto',
+      editImageLabel: 'Imagen',
+      editColor: 'Color del texto',
+      editSize: 'Tamaño del texto',
+      editHelp: 'Pulsa para añadir o seleccionar. Arrastra los elementos para moverlos y sus asas para cambiar el tamaño. Desplázate con la rueda o pellizca para hacer zoom.',
+      editReplaceImage: 'Cambiar imagen',
+      editSelectHint: 'Pulsa una marca para editarla.',
+      editDelete: 'Eliminar marca',
       thumbNotReady: 'La miniatura aún no está lista.',
       previousPage: 'Página anterior',
       nextPage: 'Página siguiente',
@@ -375,6 +386,17 @@
       enlargeThumb: 'Enlarge thumbnail',
       enlargedTitle: 'Enlarged thumbnail',
       closeEnlarged: 'Close enlarged thumbnail',
+      editMove: 'Move page',
+      editText: 'Add text',
+      editImage: 'Add image',
+      editTextLabel: 'Text',
+      editImageLabel: 'Image',
+      editColor: 'Text color',
+      editSize: 'Text size',
+      editHelp: 'Click to add or select. Drag elements to move them and their handles to resize. Scroll or pinch to zoom.',
+      editReplaceImage: 'Replace image',
+      editSelectHint: 'Click a mark to edit it.',
+      editDelete: 'Delete mark',
       thumbNotReady: 'The thumbnail is not ready yet.',
       previousPage: 'Previous page',
       nextPage: 'Next page',
@@ -443,6 +465,25 @@
   let dragOverPageId = '';
   let enlargedPage: PageItem | null = null;
   let enlargedZoom = 1;
+  type EnlargedAnnotation = { id: string; kind: 'text' | 'image'; x: number; y: number; text?: string; image?: string; color: string; size: number; width?: number; height?: number };
+  type EnlargedGesture = { kind: 'pan' | 'move' | 'resize' | 'pinch'; startX: number; startY: number; originX: number; originY: number; markId?: string; originWidth?: number; originHeight?: number; originSize?: number; startDistance?: number; startZoom?: number };
+  type EnlargedTool = 'move' | 'text' | 'image';
+  let enlargedAnnotations: Record<string, EnlargedAnnotation[]> = {};
+  let currentEnlargedAnnotations: EnlargedAnnotation[] = [];
+  let selectedEnlargedAnnotationId: string | null = null;
+  let selectedEnlargedAnnotation: EnlargedAnnotation | null = null;
+  let enlargedTool: EnlargedTool = 'move';
+  let enlargedText = '';
+  let enlargedTextColor = '#b42318';
+  let enlargedTextSize = 34;
+  let enlargedImageData = '';
+  let enlargedImageAspect = 1;
+  let enlargedPanX = 0;
+  let enlargedPanY = 0;
+  let enlargedGesture: EnlargedGesture | null = null;
+  let enlargedPageSurface: HTMLDivElement;
+  let enlargedBody: HTMLDivElement;
+  let enlargedTouchPoints = new Map<number, { x: number; y: number }>();
   let enlargedImageUrl = '';
   let enlargedRenderToken = 0;
   let enlargedDialog: HTMLDivElement;
@@ -469,6 +510,8 @@
   $: enlargedIndex = enlargedPage
     ? visiblePages.findIndex((page) => page.id === enlargedPage?.id)
     : -1;
+  $: currentEnlargedAnnotations = enlargedPage ? enlargedAnnotations[enlargedPage.id] ?? [] : [];
+  $: selectedEnlargedAnnotation = currentEnlargedAnnotations.find((item) => item.id === selectedEnlargedAnnotationId) ?? null;
 
   async function loadPdfJs() {
     if (!pdfJsPromise) {
@@ -1247,6 +1290,57 @@
 
         outputPdf.addPage(copiedPage);
 
+        const pageAnnotations = enlargedAnnotations[pageItem.id] ?? [];
+        if (pageAnnotations.length) {
+          const pageWidth = copiedPage.getWidth();
+          const pageHeight = copiedPage.getHeight();
+          const visualSize = getVisualPageSize(pageWidth, pageHeight, finalRotation);
+          for (const annotation of pageAnnotations) {
+            if (annotation.kind === 'text' && annotation.text) {
+              const point = visualToPagePoint(
+                annotation.x * visualSize.width,
+                (1 - annotation.y) * visualSize.height,
+                pageWidth,
+                pageHeight,
+                finalRotation,
+              );
+              const hex = annotation.color.replace('#', '');
+              copiedPage.drawText(annotation.text, {
+                x: point.x,
+                y: point.y,
+                size: (annotation.size / 1000) * visualSize.width,
+                font,
+                color: rgb(
+                  parseInt(hex.slice(0, 2), 16) / 255,
+                  parseInt(hex.slice(2, 4), 16) / 255,
+                  parseInt(hex.slice(4, 6), 16) / 255,
+                ),
+                rotate: degrees(normalize(360 - finalRotation)),
+              });
+            } else if (annotation.kind === 'image' && annotation.image) {
+              const base64 = annotation.image.split(',')[1] ?? '';
+              const imageBytes = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
+              const image = await outputPdf.embedPng(imageBytes);
+              const width = (annotation.width ?? 0.28) * visualSize.width;
+              const height = (annotation.height ?? 0.2) * visualSize.height;
+              const center = visualToPagePoint(
+                (annotation.x + (annotation.width ?? 0.28) / 2) * visualSize.width,
+                visualSize.height - (annotation.y + (annotation.height ?? 0.2) / 2) * visualSize.height,
+                pageWidth,
+                pageHeight,
+                finalRotation,
+              );
+              copiedPage.drawImage(image, {
+                x: center.x - width / 2,
+                y: center.y - height / 2,
+                width,
+                height,
+                rotate: degrees(normalize(360 - finalRotation)),
+              });
+            }
+          }
+        }
+
         if (shouldDrawText(pageItem, textSettings)) {
           drawText(copiedPage, font, textSettings, finalRotation);
         }
@@ -1397,8 +1491,8 @@
   }
 
   function enlargedThumbStyle(rotation: number) {
-    const rotationScale = rotation === 90 || rotation === 270 ? 0.74 : 1;
-    return `transform: rotate(${rotation}deg) scale(${rotationScale});`;
+    const scale = rotation === 90 || rotation === 270 ? 0.74 : 1;
+    return `transform: rotate(${rotation}deg) scale(${scale});`;
   }
 
   async function renderEnlargedPage(item: PageItem) {
@@ -1416,9 +1510,10 @@
       pdfDoc = await pdfJs.getDocument({ data, useWorkerFetch: false, isEvalSupported: false, disableAutoFetch: true, disableStream: true }).promise;
       if (token !== enlargedRenderToken) return;
       pdfPage = await pdfDoc.getPage(item.pageNumber);
-      const original = pdfPage.getViewport({ scale: 1 });
+      const rotation = normalize(pdfPage.rotate + item.rotation);
+      const original = pdfPage.getViewport({ scale: 1, rotation });
       const scale = Math.min(3, 2400 / Math.max(original.width, original.height), Math.sqrt(4000000 / (original.width * original.height)));
-      const viewport = pdfPage.getViewport({ scale });
+      const viewport = pdfPage.getViewport({ scale, rotation });
       const canvas = document.createElement('canvas');
       canvas.width = Math.max(1, Math.floor(viewport.width));
       canvas.height = Math.max(1, Math.floor(viewport.height));
@@ -1443,6 +1538,9 @@
     }
     enlargedPage = page;
     enlargedZoom = 1;
+    enlargedPanX = 0;
+    enlargedPanY = 0;
+    selectedEnlargedAnnotationId = null;
     void renderEnlargedPage(page);
     await tick();
     enlargedCloseButton?.focus();
@@ -1453,17 +1551,205 @@
     if (!target) return;
     enlargedPage = target;
     enlargedZoom = 1;
+    enlargedPanX = 0;
+    enlargedPanY = 0;
+    selectedEnlargedAnnotationId = null;
     void renderEnlargedPage(target);
   }
 
   function setEnlargedZoom(value: number) {
     enlargedZoom = Math.min(4, Math.max(0.5, Number(value) || 1));
+    enlargedPanX = 0;
+    enlargedPanY = 0;
+  }
+
+  function handleEnlargedWheel(event: WheelEvent) {
+    event.preventDefault();
+    setEnlargedZoom(enlargedZoom * Math.exp(-event.deltaY * 0.0015));
+  }
+
+  function enlargedPoint(event: PointerEvent) {
+    const rect = enlargedPageSurface.getBoundingClientRect();
+    return {
+      x: Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width)),
+      y: Math.max(0, Math.min(1, (event.clientY - rect.top) / rect.height)),
+    };
+  }
+
+  function beginEnlargedGesture(event: PointerEvent) {
+    if (!enlargedPage || !enlargedBody || !enlargedPageSurface) return;
+    if (event.pointerType === 'touch') {
+      enlargedTouchPoints.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (enlargedTouchPoints.size >= 2) {
+        const [first, second] = [...enlargedTouchPoints.entries()].slice(-2).map(([, point]) => point);
+        const startDistance = Math.hypot(second.x - first.x, second.y - first.y);
+        enlargedGesture = { kind: 'pinch', startX: 0, startY: 0, originX: 0, originY: 0, startDistance, startZoom: enlargedZoom };
+        enlargedTouchPoints.forEach((_, pointerId) => enlargedBody.setPointerCapture(pointerId));
+        event.preventDefault();
+        return;
+      }
+    }
+    const targetElement = event.target instanceof Element ? event.target : null;
+    const resizeTarget = targetElement?.closest<SVGGElement>('[data-resize-id]');
+    const target = targetElement?.closest<SVGGElement>('[data-annotation-id]') ?? null;
+    const annotationId = resizeTarget?.dataset.resizeId ?? target?.dataset.annotationId;
+    const annotation = annotationId ? currentEnlargedAnnotations.find((item) => item.id === annotationId) : null;
+    if (resizeTarget && annotation) {
+      selectedEnlargedAnnotationId = annotation.id;
+      enlargedGesture = {
+        kind: 'resize', startX: event.clientX, startY: event.clientY,
+        originX: annotation.x, originY: annotation.y,
+        originWidth: annotation.width, originHeight: annotation.height,
+        originSize: annotation.size, markId: annotation.id,
+      };
+      enlargedBody.setPointerCapture(event.pointerId);
+      event.preventDefault();
+      return;
+    }
+    if (annotation) {
+      selectedEnlargedAnnotationId = annotation.id;
+      enlargedGesture = { kind: 'move', startX: event.clientX, startY: event.clientY, originX: annotation.x, originY: annotation.y, markId: annotation.id };
+      enlargedBody.setPointerCapture(event.pointerId);
+      event.preventDefault();
+      return;
+    }
+
+    const point = enlargedPoint(event);
+    if (enlargedTool === 'text') {
+      if (!enlargedText.trim()) return;
+      const mark: EnlargedAnnotation = { id: newId(), kind: 'text', x: Math.max(.01, Math.min(.92, point.x)), y: Math.max(.08, Math.min(.98, point.y)), text: enlargedText.trim(), color: enlargedTextColor, size: Number(enlargedTextSize) || 34 };
+      selectedEnlargedAnnotationId = mark.id;
+      enlargedAnnotations = { ...enlargedAnnotations, [enlargedPage.id]: [...currentEnlargedAnnotations, mark] };
+      return;
+    }
+    if (enlargedTool === 'image') {
+      if (!enlargedImageData) return;
+      const rect = enlargedPageSurface.getBoundingClientRect();
+      const width = 0.28;
+      const height = Math.min(0.8, width * (rect.width / rect.height) / Math.max(enlargedImageAspect, 0.01));
+      const mark: EnlargedAnnotation = { id: newId(), kind: 'image', x: Math.max(0, Math.min(1 - width, point.x - width / 2)), y: Math.max(0, Math.min(1 - height, point.y - height / 2)), image: enlargedImageData, color: enlargedTextColor, size: 0, width, height };
+      selectedEnlargedAnnotationId = mark.id;
+      enlargedAnnotations = { ...enlargedAnnotations, [enlargedPage.id]: [...currentEnlargedAnnotations, mark] };
+      return;
+    }
+
+    enlargedGesture = { kind: 'pan', startX: event.clientX, startY: event.clientY, originX: enlargedPanX, originY: enlargedPanY };
+    enlargedBody.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  }
+
+  function moveEnlargedGesture(event: PointerEvent) {
+    if (!enlargedGesture || !enlargedPage) return;
+    if (event.pointerType === 'touch' && enlargedTouchPoints.has(event.pointerId)) {
+      enlargedTouchPoints.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    }
+    if (enlargedGesture.kind === 'pinch') {
+      const points = [...enlargedTouchPoints.values()];
+      if (points.length >= 2) {
+        const distance = Math.hypot(points[1].x - points[0].x, points[1].y - points[0].y);
+        enlargedZoom = Math.min(4, Math.max(0.5, (enlargedGesture.startZoom ?? 1) * distance / Math.max(enlargedGesture.startDistance ?? distance, 1)));
+        enlargedPanX = 0;
+        enlargedPanY = 0;
+      }
+      return;
+    }
+    if (enlargedGesture.kind === 'pan') {
+      enlargedPanX = enlargedGesture.originX + event.clientX - enlargedGesture.startX;
+      enlargedPanY = enlargedGesture.originY + event.clientY - enlargedGesture.startY;
+      return;
+    }
+    const mark = currentEnlargedAnnotations.find((item) => item.id === enlargedGesture?.markId);
+    if (!mark) return;
+    const rect = enlargedPageSurface.getBoundingClientRect();
+    const maxX = Math.max(0, 1 - (mark.width ?? 0));
+    const maxY = Math.max(0, 1 - (mark.height ?? 0));
+    if (enlargedGesture.kind === 'resize') {
+      const deltaX = (event.clientX - enlargedGesture.startX) / rect.width;
+      const deltaY = (event.clientY - enlargedGesture.startY) / rect.height;
+      if (mark.kind === 'text') {
+        updateEnlargedAnnotation(mark.id, { size: Math.max(16, Math.min(120, (enlargedGesture.originSize ?? mark.size) + deltaX * 1000)) });
+      } else {
+        const aspectInPage = (enlargedGesture.originHeight ?? mark.height ?? .2) / Math.max(enlargedGesture.originWidth ?? mark.width ?? .28, .01);
+        const maxWidth = Math.min(1 - mark.x, (1 - mark.y) / Math.max(aspectInPage, .01));
+        const width = Math.max(Math.min(.04, maxWidth), Math.min(maxWidth, (enlargedGesture.originWidth ?? mark.width ?? .28) + Math.max(deltaX, deltaY / Math.max(aspectInPage, .01))));
+        updateEnlargedAnnotation(mark.id, { width, height: width * aspectInPage });
+      }
+      return;
+    }
+    const moved = {
+      ...mark,
+      x: Math.max(0, Math.min(maxX, enlargedGesture.originX + (event.clientX - enlargedGesture.startX) / rect.width)),
+      y: Math.max(0, Math.min(maxY, enlargedGesture.originY + (event.clientY - enlargedGesture.startY) / rect.height)),
+    };
+    enlargedAnnotations = { ...enlargedAnnotations, [enlargedPage.id]: currentEnlargedAnnotations.map((item) => item.id === moved.id ? moved : item) };
+  }
+
+  function updateEnlargedAnnotation(id: string, patch: Partial<EnlargedAnnotation>) {
+    if (!enlargedPage) return;
+    enlargedAnnotations = {
+      ...enlargedAnnotations,
+      [enlargedPage.id]: currentEnlargedAnnotations.map((item) => item.id === id ? { ...item, ...patch } : item),
+    };
+  }
+
+  function resizeEnlargedAnnotation(id: string, value: number) {
+    const annotation = currentEnlargedAnnotations.find((item) => item.id === id);
+    if (!annotation) return;
+    if (annotation.kind === 'text') {
+      updateEnlargedAnnotation(id, { size: Math.max(16, Math.min(120, Number(value) || 16)) });
+      return;
+    }
+    const aspectInPage = (annotation.height ?? .2) / Math.max(annotation.width ?? .28, .01);
+    const maxWidth = Math.min(1 - annotation.x, (1 - annotation.y) / Math.max(aspectInPage, .01));
+    const width = Math.max(Math.min(.04, maxWidth), Math.min(maxWidth, (Number(value) || 10) / 100));
+    updateEnlargedAnnotation(id, { width, height: width * aspectInPage });
+  }
+
+  function removeEnlargedAnnotation(id: string) {
+    if (!enlargedPage) return;
+    enlargedAnnotations = { ...enlargedAnnotations, [enlargedPage.id]: currentEnlargedAnnotations.filter((item) => item.id !== id) };
+    selectedEnlargedAnnotationId = null;
+  }
+
+  function endEnlargedGesture(event: PointerEvent) {
+    if (enlargedTouchPoints.has(event.pointerId)) enlargedTouchPoints.delete(event.pointerId);
+    enlargedGesture = null;
+  }
+
+  async function loadEnlargedImage(event: Event) {
+    const file = (event.currentTarget as HTMLInputElement).files?.[0];
+    if (!file || !file.type.startsWith('image/')) return;
+    try {
+      const bitmap = await createImageBitmap(file);
+      const canvas = document.createElement('canvas');
+      const resize = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+      canvas.width = Math.max(1, Math.round(bitmap.width * resize));
+      canvas.height = Math.max(1, Math.round(bitmap.height * resize));
+      canvas.getContext('2d')?.drawImage(bitmap, 0, 0);
+      enlargedImageAspect = bitmap.width / bitmap.height;
+      bitmap.close();
+      enlargedImageData = canvas.toDataURL('image/png');
+      if ((event.currentTarget as HTMLInputElement).dataset.replaceSelected === 'true' && selectedEnlargedAnnotation?.kind === 'image') {
+        const rect = enlargedPageSurface.getBoundingClientRect();
+        const imageAspectInPage = (rect.width / rect.height) / Math.max(enlargedImageAspect, .01);
+        const width = Math.min(selectedEnlargedAnnotation.width ?? .28, (1 - selectedEnlargedAnnotation.y) / imageAspectInPage);
+        updateEnlargedAnnotation(selectedEnlargedAnnotation.id, { image: enlargedImageData, width, height: width * imageAspectInPage });
+      }
+      enlargedTool = 'image';
+    } catch {
+      errorMessage = lang === 'es' ? 'No se pudo leer esa imagen.' : 'That image could not be read.';
+    }
   }
 
   function closeEnlarged(restoreFocus = true) {
     if (!enlargedPage) return;
     enlargedPage = null;
     enlargedZoom = 1;
+    enlargedPanX = 0;
+    enlargedPanY = 0;
+    enlargedGesture = null;
+    enlargedTouchPoints.clear();
+    selectedEnlargedAnnotationId = null;
     enlargedRenderToken += 1;
     if (enlargedImageUrl) URL.revokeObjectURL(enlargedImageUrl);
     enlargedImageUrl = '';
@@ -1541,6 +1827,7 @@
     interleaveFirstId = '';
     interleaveSecondId = '';
     reverseInterleaveSecond = false;
+    enlargedAnnotations = {};
     errorMessage = '';
     statusMessage = '';
     clearResult();
@@ -2234,14 +2521,74 @@
           aria-label={t.closeEnlarged}><X size={18} strokeWidth={1.75} aria-hidden="true" /></button
         >
       </header>
-      <div class="thumb-modal__body">
+      <div class="thumb-modal__editor-toolbar" role="toolbar" aria-label={lang === 'es' ? 'Edición gráfica de la página' : 'Graphic page editing'}>
+        <div class="thumb-modal__editor-modes">
+          <button type="button" class:active={enlargedTool === 'move'} aria-pressed={enlargedTool === 'move'} on:click={() => enlargedTool = 'move'}>{t.editMove}</button>
+          <button type="button" class:active={enlargedTool === 'text'} aria-pressed={enlargedTool === 'text'} on:click={() => enlargedTool = 'text'}>{t.editText}</button>
+          <button type="button" class:active={enlargedTool === 'image'} aria-pressed={enlargedTool === 'image'} on:click={() => enlargedTool = 'image'}>{t.editImage}</button>
+        </div>
+        {#if enlargedTool === 'text'}
+          <label class="thumb-modal__editor-field"><span>{t.editTextLabel}</span><input bind:value={enlargedText} maxlength="180" placeholder={t.textPlaceholder} /></label>
+          <label class="thumb-modal__editor-field thumb-modal__editor-color"><span>{t.editColor}</span><input type="color" bind:value={enlargedTextColor} /></label>
+          <label class="thumb-modal__editor-field thumb-modal__editor-size"><span>{t.editSize}: {enlargedTextSize}</span><input type="range" min="16" max="96" step="2" bind:value={enlargedTextSize} /></label>
+        {:else if enlargedTool === 'image'}
+          <label class="thumb-modal__editor-field thumb-modal__editor-file"><span>{t.editImageLabel}</span><input type="file" accept="image/png,image/jpeg,image/webp" on:change={loadEnlargedImage} /></label>
+        {/if}
+        {#if selectedEnlargedAnnotation}
+          <div class="thumb-modal__selected-editor" aria-label={t.editSelectHint}>
+            {#if selectedEnlargedAnnotation.kind === 'text'}
+              <label class="thumb-modal__editor-field"><span>{t.editTextLabel}</span><input value={selectedEnlargedAnnotation.text ?? ''} maxlength="180" on:input={(event) => updateEnlargedAnnotation(selectedEnlargedAnnotation!.id, { text: (event.currentTarget as HTMLInputElement).value })} /></label>
+              <label class="thumb-modal__editor-field thumb-modal__editor-color"><span>{t.editColor}</span><input type="color" value={selectedEnlargedAnnotation.color} on:input={(event) => updateEnlargedAnnotation(selectedEnlargedAnnotation!.id, { color: (event.currentTarget as HTMLInputElement).value })} /></label>
+              <label class="thumb-modal__editor-field thumb-modal__editor-size"><span>{t.editSize}: {selectedEnlargedAnnotation.size}</span><input type="range" min="16" max="120" step="2" value={selectedEnlargedAnnotation.size} on:input={(event) => resizeEnlargedAnnotation(selectedEnlargedAnnotation!.id, Number((event.currentTarget as HTMLInputElement).value))} /></label>
+            {:else}
+              <label class="thumb-modal__editor-field"><span>{t.editReplaceImage}</span><input type="file" accept="image/png,image/jpeg,image/webp" data-replace-selected="true" on:change={loadEnlargedImage} /></label>
+              <label class="thumb-modal__editor-field thumb-modal__editor-size"><span>{t.editSize}: {Math.round((selectedEnlargedAnnotation.width ?? .28) * 100)}%</span><input type="range" min="8" max="90" value={Math.round((selectedEnlargedAnnotation.width ?? .28) * 100)} on:input={(event) => resizeEnlargedAnnotation(selectedEnlargedAnnotation!.id, Number((event.currentTarget as HTMLInputElement).value))} /></label>
+            {/if}
+            <button type="button" class="thumb-modal__editor-delete" on:click={() => removeEnlargedAnnotation(selectedEnlargedAnnotation!.id)}>{t.editDelete}</button>
+          </div>
+        {/if}
+        <small>{t.editHelp}</small>
+      </div>
+      <div
+        bind:this={enlargedBody}
+        class="thumb-modal__body"
+        role="application"
+        aria-label={t.editHelp}
+        class:thumb-modal__body--placing={enlargedTool !== 'move'}
+        class:thumb-modal__body--dragging={enlargedGesture?.kind === 'pan'}
+        on:pointerdown={beginEnlargedGesture}
+        on:pointermove={moveEnlargedGesture}
+        on:pointerup={endEnlargedGesture}
+        on:pointercancel={endEnlargedGesture}
+        on:wheel|nonpassive={handleEnlargedWheel}
+      >
         {#if enlargedImageUrl || enlargedPage.thumbUrl}
-          <div class="thumb-modal__page" style={`width: ${enlargedZoom * 100}%; height: ${enlargedZoom * 100}%;`}>
+          <div
+            bind:this={enlargedPageSurface}
+            class="thumb-modal__page"
+            style={`transform: translate(calc(-50% + ${enlargedPanX}px), calc(-50% + ${enlargedPanY}px)) scale(${enlargedZoom});`}
+          >
             <img
               src={enlargedImageUrl || enlargedPage.thumbUrl}
               alt={`${t.page} ${pageDisplayName(enlargedPage)} · ${enlargedPage.fileName}`}
-              style={enlargedThumbStyle(enlargedPage.rotation)}
+              draggable="false"
+              style={enlargedImageUrl ? '' : enlargedThumbStyle(enlargedPage.rotation)}
             />
+            <svg class="thumb-modal__annotations" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+              {#each currentEnlargedAnnotations as annotation (annotation.id)}
+                <g class="thumb-modal__annotation" class:thumb-modal__annotation--selected={selectedEnlargedAnnotationId === annotation.id} data-annotation-id={annotation.id}>
+                  {#if annotation.kind === 'text'}
+                    <rect x={annotation.x * 1000 - 4} y={annotation.y * 1000 - annotation.size - 6} width={Math.min(990 - annotation.x * 1000, Math.max(50, (annotation.text?.length ?? 1) * annotation.size * 0.62 + 12))} height={annotation.size + 12} rx="7" fill="white" fill-opacity=".9" stroke={selectedEnlargedAnnotationId === annotation.id ? '#2563eb' : annotation.color} stroke-width={selectedEnlargedAnnotationId === annotation.id ? 4 : 2} />
+                    <text x={annotation.x * 1000 + 2} y={annotation.y * 1000} fill={annotation.color} font-size={annotation.size} font-weight="700">{annotation.text}</text>
+                    {#if selectedEnlargedAnnotationId === annotation.id}<circle class="thumb-modal__resize-handle" data-resize-id={annotation.id} cx={Math.min(995, annotation.x * 1000 + Math.max(50, (annotation.text?.length ?? 1) * annotation.size * 0.62 + 12))} cy={annotation.y * 1000 + 6} r="14" />{/if}
+                  {:else if annotation.image}
+                    <image href={annotation.image} x={annotation.x * 1000} y={annotation.y * 1000} width={(annotation.width ?? .28) * 1000} height={(annotation.height ?? .2) * 1000} preserveAspectRatio="none" />
+                    <rect x={annotation.x * 1000} y={annotation.y * 1000} width={(annotation.width ?? .28) * 1000} height={(annotation.height ?? .2) * 1000} fill="none" stroke={selectedEnlargedAnnotationId === annotation.id ? '#2563eb' : '#2563eb'} stroke-width={selectedEnlargedAnnotationId === annotation.id ? 5 : 2} stroke-dasharray="12 7" />
+                    {#if selectedEnlargedAnnotationId === annotation.id}<circle class="thumb-modal__resize-handle" data-resize-id={annotation.id} cx={(annotation.x + (annotation.width ?? .28)) * 1000} cy={(annotation.y + (annotation.height ?? .2)) * 1000} r="16" />{/if}
+                  {/if}
+                </g>
+              {/each}
+            </svg>
           </div>
         {:else}
           <p>{t.thumbNotReady}</p>
@@ -3136,7 +3483,7 @@
   }
 
   .thumb-modal__panel {
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
     width: min(96vw, 1120px);
     height: min(94vh, 820px);
     max-height: 94vh;
@@ -3599,6 +3946,39 @@
   .mobile-generate { border-color: var(--color-border, #e4e1dc); border-radius: 10px; background: var(--color-surface, #fff); box-shadow: 0 8px 24px rgb(37 34 29 / 0.12); backdrop-filter: none; }
   .mobile-generate button { display: inline-flex; gap: 8px; align-items: center; border-radius: 7px; font-weight: 500; }
   .multi-tool :is(button, input, select, summary):focus-visible, .thumb-modal :is(button, input):focus-visible { outline: 3px solid var(--color-primary-soft, #f4e4df); outline-offset: 2px; }
+
+  .thumb-modal__editor-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; max-height: min(32vh, 260px); overflow: auto; padding: 10px; border: 1px solid var(--color-border, #e2e8f0); border-radius: 12px; background: var(--color-surface-soft, #f1f5f9); }
+  .thumb-modal__editor-modes { display: flex; flex-wrap: wrap; gap: 6px; }
+  .thumb-modal__editor-toolbar button { display: inline-flex; width: auto; min-width: 44px; height: 40px; min-height: 40px; align-items: center; justify-content: center; padding: 0 12px; border: 1px solid var(--color-border, #cbd5e1); border-radius: 9px; background: var(--color-surface, #fff); font-size: .875rem; }
+  .thumb-modal__editor-toolbar button.active { border-color: var(--color-primary, #2563eb); background: var(--color-primary-soft, #dbeafe); color: var(--color-text, #0f172a); }
+  .thumb-modal__editor-field { display: grid; min-width: 125px; flex: 1 1 150px; gap: 4px; margin: 0; color: var(--color-text-muted, #475569); font-size: .75rem; font-weight: 700; }
+  .thumb-modal__editor-field input:not([type=range]):not([type=color]):not([type=file]) { width: 100%; min-height: 40px; padding: 6px 9px; border: 1px solid var(--color-border, #cbd5e1); border-radius: 8px; background: var(--color-surface, #fff); color: var(--color-text, #0f172a); font: inherit; }
+  .thumb-modal__editor-field input[type=color] { width: 44px; height: 40px; padding: 3px; border: 1px solid var(--color-border, #cbd5e1); border-radius: 8px; background: var(--color-surface, #fff); }
+  .thumb-modal__editor-field input[type=range] { width: min(22vw, 170px); min-height: 40px; accent-color: var(--color-primary, #2563eb); }
+  .thumb-modal__editor-field input[type=file] { max-width: min(44vw, 250px); min-height: 40px; color: var(--color-text, #0f172a); font: inherit; font-size: .75rem; }
+  .thumb-modal__selected-editor { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: end; gap: 8px; padding-top: 8px; border-top: 1px solid var(--color-border, #cbd5e1); }
+  .thumb-modal__editor-delete { min-height: 40px !important; height: 40px !important; padding: 0 10px !important; background: var(--color-danger-soft, #fee2e2) !important; color: var(--color-danger, #b91c1c) !important; }
+  .thumb-modal__editor-toolbar small { flex: 1 1 100%; color: var(--color-text-muted, #475569); font-size: .8rem; line-height: 1.4; }
+  .thumb-modal__body { position: relative; display: block; min-width: 0; min-height: 0; overflow: hidden; touch-action: none; cursor: grab; }
+  .thumb-modal__body--placing { cursor: crosshair; }
+  .thumb-modal__body--dragging { cursor: grabbing; }
+  .thumb-modal__page { position: absolute; top: 50%; left: 50%; display: block; width: max-content; height: max-content; margin: 0; transform-origin: center; user-select: none; }
+  .thumb-modal__page > img { display: block; width: auto; height: auto; max-width: min(calc(96vw - 120px), 900px); max-height: min(calc(94vh - 280px), 650px); border-radius: 8px; object-fit: contain; }
+  .thumb-modal__annotations { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: auto; }
+  .thumb-modal__annotation { cursor: move; pointer-events: all; touch-action: none; user-select: none; }
+  .thumb-modal__annotation--selected { cursor: move; }
+  .thumb-modal__resize-handle { fill: var(--color-primary, #2563eb); stroke: var(--color-surface, #fff); stroke-width: 5; cursor: nwse-resize; pointer-events: all; }
+
+  @media (max-width: 680px) {
+    .thumb-modal__editor-toolbar { align-items: stretch; }
+    .thumb-modal__editor-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex-basis: 100%; }
+    .thumb-modal__editor-modes button { width: 100%; padding-inline: 5px; font-size: .78rem; }
+    .thumb-modal__editor-field { flex-basis: 100%; }
+    .thumb-modal__selected-editor { align-items: stretch; }
+    .thumb-modal__editor-delete { width: 100% !important; }
+    .thumb-modal__editor-field input[type=range] { width: 100%; }
+    .thumb-modal__page > img { max-width: calc(96vw - 48px); max-height: max(150px, min(60vh, calc(100dvh - 400px))); }
+  }
 
   @media (max-width: 980px) {
     .multi-tool__workspace { grid-template-columns: 1fr; }

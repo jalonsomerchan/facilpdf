@@ -270,38 +270,9 @@ const homeStructuredData = [
     </div>
   </section>
 
-  <script>
-    const manifestHref = '/manifest.webmanifest';
-    if (!document.querySelector(`link[rel="manifest"][href="${manifestHref}"]`)) {
-      const manifestLink = document.createElement('link');
-      manifestLink.rel = 'manifest';
-      manifestLink.href = manifestHref;
-      document.head.append(manifestLink);
-    }
-
-    if ('serviceWorker' in navigator) {
-      const isLocalDevelopment = ['localhost', '127.0.0.1', '::1'].includes(
-        window.location.hostname,
-      );
-
-      window.addEventListener('load', () => {
-        if (isLocalDevelopment) {
-          navigator.serviceWorker.getRegistrations().then((registrations) => {
-            registrations.forEach((registration) => registration.unregister());
-          });
-          return;
-        }
-
-        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {
-          // PWA registration must never block the PDF tools.
-        });
-      });
-    }
-  </script>
-
   <style>
     .home-hero--product {
-      width: min(100%, 76rem);
+      width: 100%;
       margin-inline: auto;
       grid-template-columns: minmax(0, 1fr);
       grid-template-areas: 'eyebrow' 'title' 'lead' 'actions';
@@ -316,8 +287,6 @@ const homeStructuredData = [
     .home-hero--product .home-hero__lead { grid-area: lead; }
     .home-hero--product .home-hero__actions { grid-area: actions; }
     .home-hero--product .home-hero__actions { justify-content: flex-start; }
-    .home-hero--product h1 { max-width: 22ch; }
-    .home-hero--product .home-hero__lead { max-width: 58rem; }
     .home-hero__actions {
       display: flex;
       flex-wrap: wrap;
